@@ -15,9 +15,7 @@ tags:
 
 # BEN3 MLX
 
-An independent native MLX conversion of the public BEN3 multi-hypothesis background-removal generator by Prama LLC, for Apple Silicon. This is not the proprietary MHFNet fusion network.
-
-The tensors use native MLX NHWC convolution layouts; no PyTorch or Transformers are required at inference time. Both files derive from the official FP32 checkpoint, verified tensor-for-tensor against the StudioYebisu safetensors conversion before export. The 16 PyTorch batch-normalization training counters are omitted.
+Native MLX conversion of the official BEN3 model for Apple Silicon, available in FP32 and FP16. No PyTorch or Transformers required at inference time.
 
 | File | Precision | Bytes |
 |---|---|---:|
@@ -41,7 +39,7 @@ model = BEN3.from_pretrained("kikuta/BEN3-MLX", precision="fp16")
 model.inference(Image.open("input.png")).save("foreground.png")
 ```
 
-Default model input is 1024 × 1024; alpha is resized to original dimensions. No training or fine-tuning was performed. Exported files were loaded strictly and round-tripped with exact tensor equality; tested alpha outputs also matched the original-layout MLX checkpoint exactly. The public generator is not guaranteed to match the commercial service on fine or translucent edges.
+Default model input is 1024 × 1024; alpha is resized to original dimensions. No training or fine-tuning was performed. Exported files were loaded strictly and round-tripped with exact tensor equality; tested alpha outputs also matched the original-layout MLX checkpoint exactly. Only the public generator is included, not the proprietary MHFNet fusion network. Results may differ from the commercial service on fine or translucent edges.
 
 ## Provenance and terms
 
