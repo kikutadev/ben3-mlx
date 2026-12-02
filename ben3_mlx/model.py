@@ -143,16 +143,31 @@ class MaskHead(nn.Module):
         self.upsample_2x=[nn.ConvTranspose2d(128,64,4,stride=2,padding=1),nn.ReLU(),
                           nn.Conv2d(64,64,3,padding=1),nn.ReLU()]
         self.mask_heads=[[nn.Conv2d(64,32,3,padding=1),nn.ReLU(),nn.Conv2d(32,1,1)] for _ in range(3)]
-    def __call__(self,x,size):
+    def features(self,x,size):
         x=self.output_conv1(x)
         for layer in self.upsample_2x: x=layer(x)
-        x=resize(x,size)
+        return resize(x,size)
+    def __call__(self,x,size):
+        x=self.features(x,size)
         masks=[]
         for head in self.mask_heads:
             z=x
             for layer in head: z=layer(z)
             masks.append(z)
         return mx.concatenate(masks,axis=-1)
+    def selected(self,x,size,indices):
+        x=self.features(x,size)
+        # Compute only the chosen head; group same-head samples for batching.
+        choices=indices.tolist()
+        if len(set(choices))==1:
+            for layer in self.mask_heads[choices[0]]: x=layer(x)
+            return x
+        outputs=[]
+        for i,choice in enumerate(choices):
+            z=x[i:i+1]
+            for layer in self.mask_heads[choice]: z=layer(z)
+            outputs.append(z)
+        return mx.concatenate(outputs,axis=0)
 
 class Decoder(nn.Module):
     def __init__(self):
@@ -164,7 +179,7 @@ class Decoder(nn.Module):
         self.scratch=Scratch()
         self.mask_head=MaskHead()
         self.classifier_head=[nn.Identity(),nn.Identity(),nn.Linear(256,64),nn.ReLU(),nn.Linear(64,3)]
-    def __call__(self,features,size):
+    def decode(self,features):
         s=self.scratch
         a,b,c,d=[getattr(s,f"layer{i+1}_rn")(r(p(f))) for i,(r,p,f) in enumerate(zip(self.resize_layers,self.projects,features))]
         x=s.refinenet4(d,size=c.shape[1:3])
@@ -173,7 +188,14 @@ class Decoder(nn.Module):
         x=s.refinenet1(x,a)
         cls=mx.mean(x.astype(mx.float32),axis=(1,2)).astype(x.dtype)
         for layer in self.classifier_head[2:]: cls=layer(cls)
+        return x,cls
+    def __call__(self,features,size):
+        x,cls=self.decode(features)
         return self.mask_head(x,size),cls
+    def selected(self,features,size):
+        x,cls=self.decode(features)
+        indices=mx.argmax(cls,axis=-1)
+        return self.mask_head.selected(x,size,indices)
 
 class BEN3Model(nn.Module):
     def __init__(self):
@@ -182,3 +204,5 @@ class BEN3Model(nn.Module):
         self.seg_head=Decoder()
     def __call__(self,x):
         return self.seg_head(self.encoder(x),x.shape[1:3])
+    def selected(self,x):
+        return self.seg_head.selected(self.encoder(x),x.shape[1:3])

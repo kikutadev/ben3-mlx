@@ -10,12 +10,16 @@ REPO="StudioYebisu-ship-it/BEN3-safetensors-ComfyUI"
 REVISION="daa332318560b94800483f8670cbaf0c5dd1c4e9"
 
 def load_weights(model, path, dtype):
-    source=mx.load(str(path))
+    source,metadata=mx.load(str(path),return_metadata=True)
+    layout=metadata.get("ben3_layout")
+    if layout is not None and layout!="mlx-nhwc-v1":
+        raise ValueError(f"Unsupported BEN3 layout: {layout}")
+    native=layout=="mlx-nhwc-v1"
     weights={}
     for key,value in source.items():
         if key.endswith(".num_batches_tracked"): continue
         key=key.replace("encoder.encoder.layer.","encoder.layer.").replace("encoder.model.layer.","encoder.layer.").replace("encoder.layers.","encoder.layer.")
-        if value.ndim==4:
+        if value.ndim==4 and not native:
             if key.startswith(("seg_head.resize_layers.0.","seg_head.resize_layers.1.","seg_head.mask_head.upsample_2x.0.")):
                 value=value.transpose(1,2,3,0)
             else:
@@ -38,14 +42,20 @@ class BEN3:
             from huggingface_hub import hf_hub_download
             checkpoint=hf_hub_download(REPO,"ben3.safetensors" if precision=="fp32" else "ben3_fp16.safetensors",revision=REVISION)
         self.model=load_weights(BEN3Model(),Path(checkpoint),self.dtype)
+    @classmethod
+    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16"):
+        """Load a native BEN3 MLX model repository from Hugging Face."""
+        if precision not in ("fp32","fp16"):
+            raise ValueError("precision must be fp32 or fp16")
+        from huggingface_hub import hf_hub_download
+        checkpoint=hf_hub_download(repo_id,f"model.{precision}.safetensors",revision=revision)
+        return cls(checkpoint,image_size,precision)
     def preprocess(self,images):
         rgb=[cv2.resize(np.asarray(ImageOps.exif_transpose(im).convert("RGB")),(self.image_size,)*2,interpolation=cv2.INTER_LANCZOS4) for im in images]
         x=mx.array(np.stack(rgb),dtype=mx.float32)/255
         return ((x-mx.array([.485,.456,.406]))/mx.array([.229,.224,.225])).astype(self.dtype)
     def forward(self,x):
-        masks,cls=self.model(x)
-        best=mx.argmax(cls,axis=-1)
-        return mx.sigmoid(mx.take_along_axis(masks,best[:,None,None,None],axis=-1))
+        return mx.sigmoid(self.model.selected(x))
     def predict_masks(self,images,batch_size=1):
         if batch_size < 1: raise ValueError("batch_size must be positive")
         images=list(images)

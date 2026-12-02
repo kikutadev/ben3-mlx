@@ -13,3 +13,9 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Establish repeated same-environment baseline, with peak allocator memory, single-image latency and batch throughput (not CPU-only speedup).
 - Evaluate exact architectural optimizations: evaluate only chosen hypothesis; move linear projection before resize; fuse inference batch norm; avoid large interpolation intermediates. Retain only changes validated for numerical and visual parity.
 - Compare FP32, FP16 and lower resolution/quantization separately; do not trade away boundary quality by default. Compare to MPS where supported.
+
+## Hugging Face distribution
+- Export FP32 and FP16 native MLX weights with explicit layout metadata, validate strict round-trip and real inference; model card and upstream licenses alongside weights. Host source on GitHub and weights on Hugging Face, no weights in GitHub.
+- Native export validated: 355 inference tensors; both native files reproduced baseline alpha bit-for-bit on the local illustration.
+- Upload blocked: no Hugging Face CLI token in this environment. Authenticate with a write-capable account, select its namespace, then publish the reviewed model and pin its revision in the source README.
+- Selected-hypothesis optimization retained (bit-identical in tested FP16/FP32 and batch 2); experimental Metal resize rejected for higher single-image peak memory and FP16 numerical drift.

@@ -70,3 +70,26 @@ The independent port's source is MIT (see LICENSE). Model weights are **not** in
 - [Official weights](https://huggingface.co/PramaLLC/BEN3), revision `7b3e49e2b12e5ea3fc18ca52a410dc9fe3e9f538`.
 - [StudioYebisu safetensors conversion](https://huggingface.co/StudioYebisu-ship-it/BEN3-safetensors-ComfyUI), revision `daa332318560b94800483f8670cbaf0c5dd1c4e9`.
 - [DPT](https://github.com/isl-org/DPT), [S3OD](https://github.com/KupynOrest/s3od), [DINOv3](https://github.com/facebookresearch/dinov3).
+
+## Native checkpoint export and distribution
+
+Native weights use `ben3_layout=mlx-nhwc-v1` safetensors metadata. To export from the verified original-layout FP32 checkpoint:
+
+```sh
+python tools/export_weights.py weights/ben3.safetensors weights/hf-release/model.fp16.safetensors --precision fp16
+python tools/export_weights.py weights/ben3.safetensors weights/hf-release/model.fp32.safetensors --precision fp32
+```
+
+Once a native Hugging Face model repository is published, load it with `BEN3.from_pretrained(repo_id, revision=commit_sha, precision="fp16")` or the CLI's `--repo-id` and `--revision`. Use the model card template in `release/model-card.md` with the actual repository ID, and include both license files. No Git LFS checkout is required.
+
+### Selected-hypothesis optimization
+
+Same M1 Max, MLX 0.32.5, 1024px local illustration, two warm-ups and median of five synchronized forward calls:
+
+| Precision / batch | Baseline seconds | Selected-only seconds | Baseline peak GB | Selected-only peak GB |
+|---|---:|---:|---:|---:|
+| FP16 / 1 | 0.352 | 0.330 | 1.887 | 1.710 |
+| FP32 / 1 | 0.486 | 0.438 | 3.381 | 3.419 |
+| FP16 / 2 | 0.692 | 0.635 | 3.403 | 2.732 |
+
+All three tested soft alpha arrays were bit-identical. Peak numbers include model weights; FP32 single-image peak did not improve. A custom Metal resize was tested but rejected due to higher single-image peak and FP16 drift. Native exported FP32/FP16 checkpoints reproduced the same alpha arrays bit-for-bit on the local illustration. The Hugging Face upload is pending account authentication.

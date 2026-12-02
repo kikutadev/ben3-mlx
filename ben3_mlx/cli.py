@@ -8,7 +8,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("inputs",nargs="+",type=Path)
     p.add_argument("-o","--output-dir",type=Path,required=True)
-    p.add_argument("--weights",type=Path)
+    source=p.add_mutually_exclusive_group()
+    source.add_argument("--weights",type=Path)
+    source.add_argument("--repo-id",help="native Hugging Face model repository")
+    p.add_argument("--revision",help="Hugging Face commit or tag")
     p.add_argument("--size",type=int,default=1024)
     p.add_argument("--precision",choices=("fp32","fp16"),default="fp32")
     p.add_argument("--batch-size",type=int,default=1)
@@ -24,7 +27,7 @@ def main():
     if len(set(outputs))!=len(outputs) or any(f.exists() for f in outputs):
         p.error("output already exists or filenames collide")
     a.output_dir.mkdir(parents=True,exist_ok=True)
-    model=BEN3(a.weights,a.size,a.precision)
+    model=BEN3.from_pretrained(a.repo_id,revision=a.revision,image_size=a.size,precision=a.precision) if a.repo_id else BEN3(a.weights,a.size,a.precision)
     for start in range(0,len(a.inputs),a.batch_size):
         batch=[]
         for path in a.inputs[start:start+a.batch_size]:
