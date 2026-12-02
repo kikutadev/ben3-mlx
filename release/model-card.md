@@ -1,7 +1,7 @@
 ---
 license: other
 license_name: ben3-mit-and-dinov3
-license_link: DINOV3_LICENSE.md
+license_link: https://huggingface.co/kikuta/BEN3-MLX/blob/main/DINOV3_LICENSE.md
 library_name: mlx
 pipeline_tag: image-segmentation
 base_model: PramaLLC/BEN3
@@ -26,12 +26,18 @@ The tensors use native MLX NHWC convolution layouts; no PyTorch or Transformers 
 
 ## Usage
 
-After the MIT implementation at [kikutadev/ben3-mlx](https://github.com/kikutadev/ben3-mlx) is available:
+Install the MIT implementation from [GitHub](https://github.com/kikutadev/ben3-mlx):
+
+```sh
+pip install git+https://github.com/kikutadev/ben3-mlx.git
+```
+
+Then run:
 
 ```python
 from ben3_mlx import BEN3
 from PIL import Image
-model = BEN3.from_pretrained("YOUR_MODEL_REPOSITORY", precision="fp16")
+model = BEN3.from_pretrained("kikuta/BEN3-MLX", precision="fp16")
 model.inference(Image.open("input.png")).save("foreground.png")
 ```
 

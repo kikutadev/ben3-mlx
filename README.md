@@ -7,12 +7,12 @@ Native Apple Silicon inference for the public BEN3 multi-hypothesis background r
 Requires an Apple Silicon Mac, Python 3.10+ and a supported macOS/MLX version.
 
 ```sh
-python -m pip install -e .
+python -m pip install git+https://github.com/kikutadev/ben3-mlx.git
 ben3-mlx input.jpg -o output --mask --precision fp16
 ben3-mlx a.jpg b.jpg -o output --batch-size 2
 ```
 
-The default 1024-pixel model input matches upstream preprocessing. The alpha mask is resized to the original image dimensions. FP32 is the conservative default; FP16 is optional. The first run downloads the matching safetensors checkpoint from the pinned third-party conversion. Use `--weights /path/to/ben3.safetensors` for a local file. Read the weight license before downloading.
+The default 1024-pixel model input matches upstream preprocessing. The alpha mask is resized to the original image dimensions. FP32 is the conservative default; FP16 is optional. The first run downloads the matching safetensors checkpoint from the pinned native [Hugging Face model repository](https://huggingface.co/kikuta/BEN3-MLX). Use `--weights /path/to/ben3.safetensors` for a local file. Read the weight license before downloading.
 
 ```python
 from PIL import Image
@@ -80,7 +80,7 @@ python tools/export_weights.py weights/ben3.safetensors weights/hf-release/model
 python tools/export_weights.py weights/ben3.safetensors weights/hf-release/model.fp32.safetensors --precision fp32
 ```
 
-Once a native Hugging Face model repository is published, load it with `BEN3.from_pretrained(repo_id, revision=commit_sha, precision="fp16")` or the CLI's `--repo-id` and `--revision`. Use the model card template in `release/model-card.md` with the actual repository ID, and include both license files. No Git LFS checkout is required.
+The native [kikuta/BEN3-MLX](https://huggingface.co/kikuta/BEN3-MLX) checkpoints are published and pinned at revision `06c94174e49bfec41a15298fcfc3ff79d2d185d1`. For an explicit repository, load it with `BEN3.from_pretrained(repo_id, revision=commit_sha, precision="fp16")` or the CLI's `--repo-id` and `--revision`. Use the model card template in `release/model-card.md` with the actual repository ID, and include both license files. No Git LFS checkout is required.
 
 ### Selected-hypothesis optimization
 
@@ -92,4 +92,4 @@ Same M1 Max, MLX 0.32.5, 1024px local illustration, two warm-ups and median of f
 | FP32 / 1 | 0.486 | 0.438 | 3.381 | 3.419 |
 | FP16 / 2 | 0.692 | 0.635 | 3.403 | 2.732 |
 
-All three tested soft alpha arrays were bit-identical. Peak numbers include model weights; FP32 single-image peak did not improve. A custom Metal resize was tested but rejected due to higher single-image peak and FP16 drift. Native exported FP32/FP16 checkpoints reproduced the same alpha arrays bit-for-bit on the local illustration. The Hugging Face upload is pending account authentication.
+All three tested soft alpha arrays were bit-identical. Peak numbers include model weights; FP32 single-image peak did not improve. A custom Metal resize was tested but rejected due to higher single-image peak and FP16 drift. Native exported FP32/FP16 checkpoints reproduced the same alpha arrays bit-for-bit on the local illustration. Both published checkpoints were downloaded without authentication, verified by SHA-256 against local exports, and used successfully for 1024px inference.

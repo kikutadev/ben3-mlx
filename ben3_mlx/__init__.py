@@ -6,8 +6,8 @@ import cv2
 import mlx.core as mx
 from .model import BEN3Model,resize
 
-REPO="StudioYebisu-ship-it/BEN3-safetensors-ComfyUI"
-REVISION="daa332318560b94800483f8670cbaf0c5dd1c4e9"
+REPO="kikuta/BEN3-MLX"
+REVISION="06c94174e49bfec41a15298fcfc3ff79d2d185d1"
 
 def load_weights(model, path, dtype):
     source,metadata=mx.load(str(path),return_metadata=True)
@@ -40,7 +40,7 @@ class BEN3:
         self.dtype=mx.float32 if precision=="fp32" else mx.float16
         if checkpoint is None:
             from huggingface_hub import hf_hub_download
-            checkpoint=hf_hub_download(REPO,"ben3.safetensors" if precision=="fp32" else "ben3_fp16.safetensors",revision=REVISION)
+            checkpoint=hf_hub_download(REPO,f"model.{precision}.safetensors",revision=REVISION)
         self.model=load_weights(BEN3Model(),Path(checkpoint),self.dtype)
     @classmethod
     def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16"):
