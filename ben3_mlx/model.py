@@ -196,6 +196,7 @@ class Decoder(nn.Module):
         self.scratch=Scratch()
         self.mask_head=MaskHead()
         self.classifier_head=[nn.Identity(),nn.Identity(),nn.Linear(256,64),nn.ReLU(),nn.Linear(64,3)]
+        self.chunked_pool=False
     def decode(self,features):
         s=self.scratch
         a,b,c,d=[getattr(s,f"layer{i+1}_rn")(r(p(f))) for i,(r,p,f) in enumerate(zip(self.resize_layers,self.projects,features))]
@@ -203,7 +204,14 @@ class Decoder(nn.Module):
         x=s.refinenet3(x,c,size=b.shape[1:3])
         x=s.refinenet2(x,b,size=a.shape[1:3])
         x=s.refinenet1(x,a)
-        cls=mx.mean(x.astype(mx.float32),axis=(1,2)).astype(x.dtype)
+        if self.chunked_pool and x.dtype==mx.float16 and x.shape[1]>32:
+            # Sum in FP32 in bounded row groups, rather than casting the
+            # entire high-resolution feature map to FP32 at once.
+            sums=[mx.sum(x[:,i:i+32].astype(mx.float32),axis=(1,2))
+                  for i in range(0,x.shape[1],32)]
+            cls=(mx.sum(mx.stack(sums),axis=0)/(x.shape[1]*x.shape[2])).astype(x.dtype)
+        else:
+            cls=mx.mean(x.astype(mx.float32),axis=(1,2)).astype(x.dtype)
         for layer in self.classifier_head[2:]: cls=layer(cls)
         return x,cls
     def __call__(self,features,size):
@@ -223,3 +231,15 @@ class BEN3Model(nn.Module):
         return self.seg_head(self.encoder(x),x.shape[1:3])
     def selected(self,x):
         return self.seg_head.selected(self.encoder(x),x.shape[1:3])
+    def prune_unused(self):
+        """Drop tensors unreachable in public generator inference.
+
+        Call only after strictly validating the complete source checkpoint.
+        The full architecture is retained by the exporter.
+        """
+        del self.encoder.layer[11:]
+        self.encoder.norm=nn.Identity()
+        if hasattr(self.encoder.embeddings,"mask_token"):
+            del self.encoder.embeddings.mask_token
+        # The deepest fusion receives no skip tensor.
+        self.seg_head.scratch.refinenet4.resConfUnit1=nn.Identity()

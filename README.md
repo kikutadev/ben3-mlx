@@ -126,3 +126,31 @@ M1 Max 32 GB, PyTorch 2.10.0 MPS vs MLX 0.32.2, published MLX commit `74b9035` (
 | FP16 | 924 ms | 453 ms | 935 ms | 405 ms | 2.31× |
 
 MLX all-head mode still skips the unused final ViT block; the matched MPS column skips that block, final norm and unused mask heads. These MPS changes produced identical alpha to stock MPS on all five images. FP32 masks had 1.0 thresholded IoU between engines; FP16 minimum IoU was 0.999481, mean edge absolute error per image at most 0.001536 on the 0–1 alpha scale. This is agreement with upstream, not independent matting accuracy; both engines left small residual background fragments on the illustration and grass around the dog. MPS driver allocation and MLX allocator peak measure different things, so no memory reduction ratio is claimed. See [full measurements](benchmarks/mps-20261203.json) and `tests/bench_mps.py --help`. Timing does not include preprocessing or PNG encoding.
+
+### Inference-only pruning, low-memory pooling and optional flip ensemble
+
+The runtime strictly validates the entire checkpoint and then releases tensors that are unreachable in the public generator forward: the final encoder block and normalization, unused mask token, and unused deepest-fusion skip residual. Native export retains the full checkpoint. No weights need to be re-downloaded.
+
+FP16 resident parameter bytes fall from 232.2 MB to 215.7 MB (7.1%); FP32 from 464.4 MB to 431.3 MB. Six FP16 and three FP32 real-image tests preserved the selected alpha exactly. Optional low-memory mode additionally accumulates the classifier's FP32 average pooling in 32-row groups; its output matched the prior low-memory path on the six FP16 images. Peak allocator memory was 1.266 GB across all six, and 1.268 GB on a new 16-image labeled subset (versus 1.683 GB for the ordinary path). These figures are allocator metrics, not total process RSS.
+
+For difficult objects, optionally average the original and horizontally flipped predictions:
+
+```python
+model = BEN3(precision="fp16", low_memory=True, flip_ensemble=True)
+```
+
+CLI: `--flip-ensemble`. Two sequential forwards retain only the first soft alpha between passes. The ensemble is not the proprietary MHFNet fusion network and is not a guaranteed matting improvement.
+
+On 16 additional DIS5K examples (offsets 73, 147, 219, 421 in each of the four test splits):
+
+| FP16 mode | Mean labeled IoU | Mean labeled MAE | Median forward seconds | Worst allocator peak GB |
+|---|---:|---:|---:|---:|
+| Ordinary | 0.923922 | 0.013610 | 0.425 | 1.683 |
+| Low-memory | 0.923926 | 0.013610 | 0.443 | 1.268 |
+| Flip ensemble | 0.934027 | 0.013627 | 0.851 | 1.687 |
+
+Flip ensemble improved binary IoU in 13/16 images, but slightly increased mean absolute error and cost two forwards. It is opt-in. Low-memory minimum IoU relative to ordinary FP16 was 0.998642; maximum soft-alpha error was 0.0447. Latencies are indicative because of other GPU workloads. Binary labels are not a true alpha-matting benchmark.
+
+Selective 8-bit affine group-64 quantization of encoder MLP, down-projection or first three blocks saved 49, 24 or 20 MB of weights, respectively, but showed boundary errors (worst per-pixel alpha differences 0.296, 0.102, 0.122). Not shipped. Packed QKV and graph compilation did not demonstrate a reliable speed/memory win; retained the original implementation.
+
+See [measurements](benchmarks/selective-precision-20261203.json). Reproduce the expanded subset with `python tools/fetch_dis_subset.py research/dis --offsets 73 147 219 421` and `python tests/bench_quality.py research/dis/manifest.json --precision fp16`, optionally adding `--low-memory` or `--flip-ensemble`.

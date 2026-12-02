@@ -55,3 +55,40 @@ def test_low_memory_configuration():
     model=BEN3(weights,64,precision="fp16",low_memory=True)
     assert all(m.stripe_rows==64 for _,m in model.model.named_modules() if isinstance(m,Residual))
     assert model.inference(Image.new("RGB",(32,40))).mode=="RGBA"
+
+def test_prune_unused_preserves_both_paths():
+    model=BEN3Model()
+    model.eval()
+    x=mx.random.normal((1,32,48,3))
+    before,cls=model(x)
+    selected=model.selected(x)
+    mx.eval(before,cls,selected)
+    model.prune_unused()
+    after,cls_after=model(x)
+    np.testing.assert_array_equal(np.array(before),np.array(after))
+    np.testing.assert_array_equal(np.array(cls),np.array(cls_after))
+    np.testing.assert_array_equal(np.array(selected),np.array(model.selected(x)))
+    assert len(model.encoder.layer)==11
+
+def test_chunked_classifier_pool():
+    from ben3_mlx.model import Decoder
+    model=Decoder()
+    model.eval()
+    model.set_dtype(mx.float16)
+    features=[mx.random.normal((1,9,9,768)).astype(mx.float16) for _ in range(4)]
+    _,a=model.decode(features)
+    mx.eval(a)
+    model.chunked_pool=True
+    _,b=model.decode(features)
+    np.testing.assert_allclose(np.array(a),np.array(b),atol=1e-3,rtol=1e-3)
+
+def test_flip_ensemble():
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists(): pytest.skip("local checkpoint required")
+    model=BEN3(weights,64,precision="fp16")
+    x=model.preprocess([Image.new("RGB",(37,23),"blue")])
+    a=model.forward(x)
+    b=model.forward(x[:,:,::-1,:])[:,:,::-1,:]
+    expected=(a.astype(mx.float32)+b.astype(mx.float32))*0.5
+    model.flip_ensemble=True
+    np.testing.assert_array_equal(np.array(expected),np.array(model.forward(x)))

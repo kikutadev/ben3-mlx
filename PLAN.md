@@ -28,3 +28,5 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Next frontier: selective precision and graph optimization
 - Profile encoder, decoder, and mask head separately on the real GPU; compare packed QKV, compiled pointwise blocks and selective encoder quantization against the same FP16 reference. Retain only a measured speed/memory benefit with no material alpha degradation; keep existing default otherwise.
 - Use a broader, fixed labeled subset and actual photographs/illustrations; report worst-case boundary errors, not only global IoU.
+- Completed selective 8-bit and packed QKV screening, encoder/decoder/head profiling, inference-only pruning, bounded FP32 pooling and 16 additional labeled DIS5K tests. Quantization/packed QKV not shipped. Optional horizontal flip ensemble improves average binary IoU on this subset at ~2x latency, not a proven alpha-matting improvement.
+- Remaining: broader standardized alpha-matting evaluation, video streaming/temporal quality, and controlled profiler-driven kernel experiments. Do not claim hardware limits reached.

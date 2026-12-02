@@ -1,0 +1,1423 @@
+{
+  "hardware": "Apple M1 Max 32 GB",
+  "mlx": "0.32.5",
+  "checkpoint_revision": "06c94174e49bfec41a15298fcfc3ff79d2d185d1",
+  "notes": [
+    "1024px, FP16, inference only; timings varied due to other GPU workloads. Do not claim controlled speed improvements from cross-run latency.",
+    "First six inputs: three local illustrations, OpenCV 4.12.0 samples/data/messi5.jpg, public h3-game-sprites character still, local Santa illustration. No private paths or images included.",
+    "Additional 16 labeled inputs: nobg/DIS5K, offsets 73,147,219,421 in each test split DIS_TE1..4; not the full benchmark."
+  ],
+  "profile_seconds": {
+    "encoder": 0.2371823331,
+    "decoder": 0.1415540418,
+    "mask_head": 0.0842234162
+  },
+  "fp16_parameter_bytes": {
+    "full": 232212364,
+    "pruned": 215666060
+  },
+  "fp32_parameter_bytes": {
+    "full": 464424728,
+    "pruned": 431332120
+  },
+  "trials": {
+    "base": [
+      {
+        "image": 0,
+        "seconds": 0.40888291597366333,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "image": 1,
+        "seconds": 0.42036958364769816,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "image": 2,
+        "seconds": 0.3996877088211477,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "image": 3,
+        "seconds": 0.3335242918692529,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "image": 4,
+        "seconds": 0.4665625421330333,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "image": 5,
+        "seconds": 0.3144656247459352,
+        "peak": 1699247420,
+        "params": 232212364
+      }
+    ],
+    "packed": [
+      {
+        "image": 0,
+        "seconds": 0.3846163749694824,
+        "peak": 1702662104,
+        "params": 232229260,
+        "iou": 0.9999524381696205,
+        "edge": 0.0006979008903726935,
+        "max": 0.020263671875,
+        "mae": 1.6112509911181405e-05
+      },
+      {
+        "image": 1,
+        "seconds": 0.31655575009062886,
+        "peak": 1702662104,
+        "params": 232229260,
+        "iou": 0.9997527417497121,
+        "edge": 0.001630846643820405,
+        "max": 0.0400390625,
+        "mae": 7.909399573691189e-05
+      },
+      {
+        "image": 2,
+        "seconds": 0.31011408288031816,
+        "peak": 1702662104,
+        "params": 232229260,
+        "iou": 0.9998864152657883,
+        "edge": 0.001425797352567315,
+        "max": 0.038330078125,
+        "mae": 5.772987788077444e-05
+      },
+      {
+        "image": 3,
+        "seconds": 0.3753165421076119,
+        "peak": 1702662104,
+        "params": 232229260,
+        "iou": 0.9999262650158223,
+        "edge": 0.000981093617156148,
+        "max": 0.02880859375,
+        "mae": 1.1201255802006926e-05
+      },
+      {
+        "image": 4,
+        "seconds": 0.33019762486219406,
+        "peak": 1702662104,
+        "params": 232229260,
+        "iou": 0.9999556853482466,
+        "edge": 0.0010621810797601938,
+        "max": 0.022216796875,
+        "mae": 9.441943802812602e-06
+      },
+      {
+        "image": 5,
+        "seconds": 0.3203696249984205,
+        "peak": 1702662104,
+        "params": 232229260,
+        "iou": 0.9999022960429897,
+        "edge": 0.0013061509234830737,
+        "max": 0.0400390625,
+        "mae": 2.841408786480315e-05
+      }
+    ],
+    "q8-mlp": [
+      {
+        "image": 0,
+        "seconds": 0.46742650028318167,
+        "peak": 1650947388,
+        "params": 183551884,
+        "iou": 0.9996496478961356,
+        "edge": 0.00582830049097538,
+        "max": 0.111328125,
+        "mae": 0.00013480728375725448
+      },
+      {
+        "image": 1,
+        "seconds": 0.33641291595995426,
+        "peak": 1650947388,
+        "params": 183551884,
+        "iou": 0.9969975968290627,
+        "edge": 0.019779926165938377,
+        "max": 0.295654296875,
+        "mae": 0.0009457728592678905
+      },
+      {
+        "image": 2,
+        "seconds": 0.31861608289182186,
+        "peak": 1650947388,
+        "params": 183551884,
+        "iou": 0.9982749971604892,
+        "edge": 0.01845785602927208,
+        "max": 0.242431640625,
+        "mae": 0.0007368887891061604
+      },
+      {
+        "image": 3,
+        "seconds": 0.4370607081800699,
+        "peak": 1650947388,
+        "params": 183551884,
+        "iou": 0.9998709661562661,
+        "edge": 0.00199365452863276,
+        "max": 0.04296875,
+        "mae": 2.286450944666285e-05
+      },
+      {
+        "image": 4,
+        "seconds": 0.3274671249091625,
+        "peak": 1650947388,
+        "params": 183551884,
+        "iou": 0.999915806638868,
+        "edge": 0.002720254473388195,
+        "max": 0.057373046875,
+        "mae": 2.4951390514615923e-05
+      },
+      {
+        "image": 5,
+        "seconds": 0.3213079576380551,
+        "peak": 1650947388,
+        "params": 183551884,
+        "iou": 0.9998009899843686,
+        "edge": 0.0027271269354969263,
+        "max": 0.05810546875,
+        "mae": 5.9492012951523066e-05
+      }
+    ],
+    "q8-down": [
+      {
+        "image": 0,
+        "seconds": 0.4374880832619965,
+        "peak": 1675097404,
+        "params": 207882124,
+        "iou": 0.9998348050699826,
+        "edge": 0.0024739024229347706,
+        "max": 0.052734375,
+        "mae": 5.6785815104376525e-05
+      },
+      {
+        "image": 1,
+        "seconds": 0.4355833330191672,
+        "peak": 1675097404,
+        "params": 207882124,
+        "iou": 0.9989024321603012,
+        "edge": 0.00753029016777873,
+        "max": 0.102294921875,
+        "mae": 0.00036322817322798073
+      },
+      {
+        "image": 2,
+        "seconds": 0.43008620804175735,
+        "peak": 1675097404,
+        "params": 207882124,
+        "iou": 0.9998816892876748,
+        "edge": 0.0018960151355713606,
+        "max": 0.06103515625,
+        "mae": 7.718278357060626e-05
+      },
+      {
+        "image": 3,
+        "seconds": 0.44467691611498594,
+        "peak": 1675097404,
+        "params": 207882124,
+        "iou": 0.9998955433894327,
+        "edge": 0.0014740820042788982,
+        "max": 0.03125,
+        "mae": 1.6867938029463403e-05
+      },
+      {
+        "image": 4,
+        "seconds": 0.4453890840522945,
+        "peak": 1675097404,
+        "params": 207882124,
+        "iou": 0.9999379616869104,
+        "edge": 0.002088351873680949,
+        "max": 0.05126953125,
+        "mae": 1.877218164736405e-05
+      },
+      {
+        "image": 5,
+        "seconds": 0.42703783325850964,
+        "peak": 1675097404,
+        "params": 207882124,
+        "iou": 0.999822692469134,
+        "edge": 0.002094341441988945,
+        "max": 0.05419921875,
+        "mae": 4.560920569929294e-05
+      }
+    ],
+    "q8-early": [
+      {
+        "image": 0,
+        "seconds": 0.4307726672850549,
+        "peak": 1679783228,
+        "params": 212305804,
+        "iou": 0.9998473133405589,
+        "edge": 0.0024168207310140133,
+        "max": 0.0615234375,
+        "mae": 5.5354485084535554e-05
+      },
+      {
+        "image": 1,
+        "seconds": 0.41995383333414793,
+        "peak": 1679783228,
+        "params": 212305804,
+        "iou": 0.9990523609660289,
+        "edge": 0.005635256413370371,
+        "max": 0.090576171875,
+        "mae": 0.00027012755163013935
+      },
+      {
+        "image": 2,
+        "seconds": 0.4142334167845547,
+        "peak": 1679783228,
+        "params": 212305804,
+        "iou": 0.9992924885473062,
+        "edge": 0.010037407279014587,
+        "max": 0.12158203125,
+        "mae": 0.00040140101918950677
+      },
+      {
+        "image": 3,
+        "seconds": 0.3564293752424419,
+        "peak": 1679783228,
+        "params": 212305804,
+        "iou": 0.9998279696735111,
+        "edge": 0.0025965601671487093,
+        "max": 0.0625,
+        "mae": 2.9564938813564368e-05
+      },
+      {
+        "image": 4,
+        "seconds": 0.360983416903764,
+        "peak": 1679783228,
+        "params": 212305804,
+        "iou": 0.9999290974998006,
+        "edge": 0.0021765457931905985,
+        "max": 0.056640625,
+        "mae": 1.961546513484791e-05
+      },
+      {
+        "image": 5,
+        "seconds": 0.3283286252990365,
+        "peak": 1679783228,
+        "params": 212305804,
+        "iou": 0.9997973635551117,
+        "edge": 0.002512484323233366,
+        "max": 0.0595703125,
+        "mae": 5.473729834193364e-05
+      }
+    ],
+    "final": [
+      {
+        "low_memory": false,
+        "image": 0,
+        "median_s": 0.4891305840574205,
+        "peak_bytes": 1682701116,
+        "param_bytes": 215666060,
+        "max_error": 0.0,
+        "mae": 0.0,
+        "edge_mae": 0.0,
+        "iou": 1.0
+      },
+      {
+        "low_memory": false,
+        "image": 1,
+        "median_s": 0.4824702497571707,
+        "peak_bytes": 1682701116,
+        "param_bytes": 215666060,
+        "max_error": 0.0,
+        "mae": 0.0,
+        "edge_mae": 0.0,
+        "iou": 1.0
+      },
+      {
+        "low_memory": false,
+        "image": 2,
+        "median_s": 0.47534774988889694,
+        "peak_bytes": 1682701116,
+        "param_bytes": 215666060,
+        "max_error": 0.0,
+        "mae": 0.0,
+        "edge_mae": 0.0,
+        "iou": 1.0
+      },
+      {
+        "low_memory": false,
+        "image": 3,
+        "median_s": 0.4897703747265041,
+        "peak_bytes": 1682701116,
+        "param_bytes": 215666060,
+        "max_error": 0.0,
+        "mae": 0.0,
+        "edge_mae": 0.0,
+        "iou": 1.0
+      },
+      {
+        "low_memory": false,
+        "image": 4,
+        "median_s": 0.4863419160246849,
+        "peak_bytes": 1682701116,
+        "param_bytes": 215666060,
+        "max_error": 0.0,
+        "mae": 0.0,
+        "edge_mae": 0.0,
+        "iou": 1.0
+      },
+      {
+        "low_memory": false,
+        "image": 5,
+        "median_s": 0.4691634592600167,
+        "peak_bytes": 1682701116,
+        "param_bytes": 215666060,
+        "max_error": 0.0,
+        "mae": 0.0,
+        "edge_mae": 0.0,
+        "iou": 1.0
+      },
+      {
+        "low_memory": true,
+        "image": 0,
+        "median_s": 0.4975466672331095,
+        "peak_bytes": 1266089376,
+        "param_bytes": 215666060,
+        "max_error": 0.01953125,
+        "mae": 8.987646651803516e-06,
+        "edge_mae": 0.0003882958844769746,
+        "iou": 0.9999874834155256
+      },
+      {
+        "low_memory": true,
+        "image": 1,
+        "median_s": 0.520074290689081,
+        "peak_bytes": 1266089376,
+        "param_bytes": 215666060,
+        "max_error": 0.01953125,
+        "mae": 2.7301783120492473e-05,
+        "edge_mae": 0.0005661522736772895,
+        "iou": 0.9999154829056351
+      },
+      {
+        "low_memory": true,
+        "image": 2,
+        "median_s": 0.5287509579211473,
+        "peak_bytes": 1266089376,
+        "param_bytes": 215666060,
+        "max_error": 0.0263671875,
+        "mae": 2.2478783648693934e-05,
+        "edge_mae": 0.0005563964368775487,
+        "iou": 0.9999479410692904
+      },
+      {
+        "low_memory": true,
+        "image": 3,
+        "median_s": 0.5485658328980207,
+        "peak_bytes": 1266089376,
+        "param_bytes": 215666060,
+        "max_error": 0.01708984375,
+        "mae": 7.515373908972833e-06,
+        "edge_mae": 0.0006584960501641035,
+        "iou": 0.9999569871330081
+      },
+      {
+        "low_memory": true,
+        "image": 4,
+        "median_s": 0.5025959168560803,
+        "peak_bytes": 1266089376,
+        "param_bytes": 215666060,
+        "max_error": 0.0234375,
+        "mae": 7.336597718676785e-06,
+        "edge_mae": 0.0008287260425277054,
+        "iou": 0.9999734108554614
+      },
+      {
+        "low_memory": true,
+        "image": 5,
+        "median_s": 0.520969791803509,
+        "peak_bytes": 1266089376,
+        "param_bytes": 215666060,
+        "max_error": 0.033203125,
+        "mae": 2.170140578527935e-05,
+        "edge_mae": 0.0009993319399654865,
+        "iou": 0.9999131514096612
+      }
+    ]
+  },
+  "dis5k_rows": [
+    {
+      "split": "DIS_TE1",
+      "offset": 73,
+      "name": "11#Furniture#12#IroningTable#4545777531_d5212c4d38_o.jpg"
+    },
+    {
+      "split": "DIS_TE1",
+      "offset": 147,
+      "name": "12#Graphics#3#Signboard#15080241895_a89f7b4c94_o.jpg"
+    },
+    {
+      "split": "DIS_TE1",
+      "offset": 219,
+      "name": "17#Non-motor Vehicle#12#Wheel#26427241113_ea60a91622_o.jpg"
+    },
+    {
+      "split": "DIS_TE1",
+      "offset": 421,
+      "name": "4#Architecture#7#MemorialArchway#4773359650_a578b69dbc_o.jpg"
+    },
+    {
+      "split": "DIS_TE2",
+      "offset": 73,
+      "name": "11#Furniture#2#Bench#3397828627_5cba497412_o.jpg"
+    },
+    {
+      "split": "DIS_TE2",
+      "offset": 147,
+      "name": "14#Kitchenware#7#Stove#IMG_20210520_204727.jpg"
+    },
+    {
+      "split": "DIS_TE2",
+      "offset": 219,
+      "name": "2#Aircraft#4#Helicopter#8853363685_0aebbb4f40_o.jpg"
+    },
+    {
+      "split": "DIS_TE2",
+      "offset": 421,
+      "name": "6#Automobile#3#Car#7718085352_390e07dfc5_o.jpg"
+    },
+    {
+      "split": "DIS_TE3",
+      "offset": 73,
+      "name": "11#Furniture#4#Chair#2327246435_c47ab4f3aa_o.jpg"
+    },
+    {
+      "split": "DIS_TE3",
+      "offset": 147,
+      "name": "16#Music Instrument#7#Tuba#30110680307_0d923b4235_o.jpg"
+    },
+    {
+      "split": "DIS_TE3",
+      "offset": 219,
+      "name": "2#Aircraft#6#Parachute#5975444991_bea474d7e9_o.jpg"
+    },
+    {
+      "split": "DIS_TE3",
+      "offset": 421,
+      "name": "6#Automobile#3#Car#8128610055_71080d51e0_o.jpg"
+    },
+    {
+      "split": "DIS_TE4",
+      "offset": 73,
+      "name": "12#Graphics#1#Diagram#5495006497_cb8114614c_o.jpg"
+    },
+    {
+      "split": "DIS_TE4",
+      "offset": 147,
+      "name": "17#Non-motor Vehicle#9#ShoppingCart#133296082_159ce361dc_o.jpg"
+    },
+    {
+      "split": "DIS_TE4",
+      "offset": 219,
+      "name": "20#Sports#5#Goal#IMG_20210514_231850.jpg"
+    },
+    {
+      "split": "DIS_TE4",
+      "offset": 421,
+      "name": "7#Electrical#1#Cable#4358606989_f612b12e3a_o.jpg"
+    }
+  ],
+  "dis5k": {
+    "dis-normal": {
+      "precision": "fp16",
+      "size": 1024,
+      "low_memory": false,
+      "encoder_bits": null,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "11#Furniture#12#IroningTable#4545777531_d5212c4d38_o.jpg",
+          "median_s": 0.4283950417302549,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.0016504910308867693,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9629613011777902
+          }
+        },
+        {
+          "name": "12#Graphics#3#Signboard#15080241895_a89f7b4c94_o.jpg",
+          "median_s": 0.42791379103437066,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.004632851108908653,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9817738748095551
+          }
+        },
+        {
+          "name": "17#Non-motor Vehicle#12#Wheel#26427241113_ea60a91622_o.jpg",
+          "median_s": 0.4223163342103362,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.0052969916723668575,
+            "max_error": 0.9996697902679443,
+            "edge_mae": null,
+            "iou": 0.9812686461145049
+          }
+        },
+        {
+          "name": "4#Architecture#7#MemorialArchway#4773359650_a578b69dbc_o.jpg",
+          "median_s": 0.42648387514054775,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.002574656158685684,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9806358310660097
+          }
+        },
+        {
+          "name": "11#Furniture#2#Bench#3397828627_5cba497412_o.jpg",
+          "median_s": 0.4247560421936214,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.004545620642602444,
+            "max_error": 0.9996154308319092,
+            "edge_mae": null,
+            "iou": 0.9799141305378354
+          }
+        },
+        {
+          "name": "14#Kitchenware#7#Stove#IMG_20210520_204727.jpg",
+          "median_s": 0.41757275024428964,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.006926795467734337,
+            "max_error": 0.9998534917831421,
+            "edge_mae": null,
+            "iou": 0.9681209890055221
+          }
+        },
+        {
+          "name": "2#Aircraft#4#Helicopter#8853363685_0aebbb4f40_o.jpg",
+          "median_s": 0.42854783311486244,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.0030507685150951147,
+            "max_error": 0.9999054074287415,
+            "edge_mae": null,
+            "iou": 0.9547505848615199
+          }
+        },
+        {
+          "name": "6#Automobile#3#Car#7718085352_390e07dfc5_o.jpg",
+          "median_s": 0.42262195935472846,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.00572322029620409,
+            "max_error": 0.999764084815979,
+            "edge_mae": null,
+            "iou": 0.9883875911391817
+          }
+        },
+        {
+          "name": "11#Furniture#4#Chair#2327246435_c47ab4f3aa_o.jpg",
+          "median_s": 0.4261370827443898,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.01079748198390007,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.945925239547151
+          }
+        },
+        {
+          "name": "16#Music Instrument#7#Tuba#30110680307_0d923b4235_o.jpg",
+          "median_s": 0.427926457952708,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.007312608417123556,
+            "max_error": 0.9996511936187744,
+            "edge_mae": null,
+            "iou": 0.979573134962536
+          }
+        },
+        {
+          "name": "2#Aircraft#6#Parachute#5975444991_bea474d7e9_o.jpg",
+          "median_s": 0.43680191738530993,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.011742180213332176,
+            "max_error": 0.999748706817627,
+            "edge_mae": null,
+            "iou": 0.9163260273358392
+          }
+        },
+        {
+          "name": "6#Automobile#3#Car#8128610055_71080d51e0_o.jpg",
+          "median_s": 0.42297183303162456,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.00891701690852642,
+            "max_error": 0.9994807243347168,
+            "edge_mae": null,
+            "iou": 0.9826608106871626
+          }
+        },
+        {
+          "name": "12#Graphics#1#Diagram#5495006497_cb8114614c_o.jpg",
+          "median_s": 0.41880308324471116,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.02299259603023529,
+            "max_error": 0.9996063709259033,
+            "edge_mae": null,
+            "iou": 0.8910482592286563
+          }
+        },
+        {
+          "name": "17#Non-motor Vehicle#9#ShoppingCart#133296082_159ce361dc_o.jpg",
+          "median_s": 0.4216331667266786,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.058694418519735336,
+            "max_error": 0.9982728958129883,
+            "edge_mae": null,
+            "iou": 0.8432234959710996
+          }
+        },
+        {
+          "name": "20#Sports#5#Goal#IMG_20210514_231850.jpg",
+          "median_s": 0.41876058420166373,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.04225411266088486,
+            "max_error": 0.9992647171020508,
+            "edge_mae": null,
+            "iou": 0.7032586034988065
+          }
+        },
+        {
+          "name": "7#Electrical#1#Cable#4358606989_f612b12e3a_o.jpg",
+          "median_s": 0.42554379161447287,
+          "peak_bytes": 1682701116,
+          "ground_truth": {
+            "mae": 0.02065335586667061,
+            "max_error": 0.9996457099914551,
+            "edge_mae": null,
+            "iou": 0.722927619387517
+          }
+        }
+      ]
+    },
+    "dis-low": {
+      "precision": "fp16",
+      "size": 1024,
+      "low_memory": true,
+      "encoder_bits": null,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "11#Furniture#12#IroningTable#4545777531_d5212c4d38_o.jpg",
+          "median_s": 0.4428838328458369,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 5.873854206583928e-06,
+            "max_error": 0.021240234375,
+            "edge_mae": 0.0013616422656923532,
+            "iou": 0.9997715434524354
+          },
+          "ground_truth": {
+            "mae": 0.0016509592533111572,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9628740634393647
+          }
+        },
+        {
+          "name": "12#Graphics#3#Signboard#15080241895_a89f7b4c94_o.jpg",
+          "median_s": 0.442417582962662,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 9.94966467260383e-06,
+            "max_error": 0.025390625,
+            "edge_mae": 0.0007500948267988861,
+            "iou": 0.999946866774568
+          },
+          "ground_truth": {
+            "mae": 0.0046326396986842155,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9817777687971064
+          }
+        },
+        {
+          "name": "17#Non-motor Vehicle#12#Wheel#26427241113_ea60a91622_o.jpg",
+          "median_s": 0.4439466670155525,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 1.4693211596750189e-05,
+            "max_error": 0.03173828125,
+            "edge_mae": 0.0010662408312782645,
+            "iou": 0.999935196319151
+          },
+          "ground_truth": {
+            "mae": 0.005295870825648308,
+            "max_error": 0.9996697902679443,
+            "edge_mae": null,
+            "iou": 0.9812826532460568
+          }
+        },
+        {
+          "name": "4#Architecture#7#MemorialArchway#4773359650_a578b69dbc_o.jpg",
+          "median_s": 0.4432284589856863,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 7.935221219668165e-06,
+            "max_error": 0.0244140625,
+            "edge_mae": 0.0008967645699158311,
+            "iou": 0.9999176100318026
+          },
+          "ground_truth": {
+            "mae": 0.0025747965555638075,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9806361474920952
+          }
+        },
+        {
+          "name": "11#Furniture#2#Bench#3397828627_5cba497412_o.jpg",
+          "median_s": 0.44455279083922505,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 9.850125024968293e-06,
+            "max_error": 0.02734375,
+            "edge_mae": 0.0008150126086547971,
+            "iou": 0.9999452044786206
+          },
+          "ground_truth": {
+            "mae": 0.0045458655804395676,
+            "max_error": 0.9996140003204346,
+            "edge_mae": null,
+            "iou": 0.9799320987096949
+          }
+        },
+        {
+          "name": "14#Kitchenware#7#Stove#IMG_20210520_204727.jpg",
+          "median_s": 0.44046750012785196,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 2.0732555640279315e-05,
+            "max_error": 0.023193359375,
+            "edge_mae": 0.0007923204102553427,
+            "iou": 0.9998983373066502
+          },
+          "ground_truth": {
+            "mae": 0.006926595699042082,
+            "max_error": 0.9998534917831421,
+            "edge_mae": null,
+            "iou": 0.9681113565359282
+          }
+        },
+        {
+          "name": "2#Aircraft#4#Helicopter#8853363685_0aebbb4f40_o.jpg",
+          "median_s": 0.4376968746073544,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 7.809129783709068e-06,
+            "max_error": 0.0263671875,
+            "edge_mae": 0.0009468980133533478,
+            "iou": 0.9999687924228002
+          },
+          "ground_truth": {
+            "mae": 0.00305099762044847,
+            "max_error": 0.9999061226844788,
+            "edge_mae": null,
+            "iou": 0.9547807712625462
+          }
+        },
+        {
+          "name": "6#Automobile#3#Car#7718085352_390e07dfc5_o.jpg",
+          "median_s": 0.44344524992629886,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 1.598381277290173e-05,
+            "max_error": 0.021484375,
+            "edge_mae": 0.0006250444566830993,
+            "iou": 0.9999624951067835
+          },
+          "ground_truth": {
+            "mae": 0.0057218363508582115,
+            "max_error": 0.999764084815979,
+            "edge_mae": null,
+            "iou": 0.9884107574920238
+          }
+        },
+        {
+          "name": "11#Furniture#4#Chair#2327246435_c47ab4f3aa_o.jpg",
+          "median_s": 0.4435311248525977,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 2.5983850719057955e-05,
+            "max_error": 0.0439453125,
+            "edge_mae": 0.0007349944789893925,
+            "iou": 0.9998551572080747
+          },
+          "ground_truth": {
+            "mae": 0.010796585120260715,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.945941329026447
+          }
+        },
+        {
+          "name": "16#Music Instrument#7#Tuba#30110680307_0d923b4235_o.jpg",
+          "median_s": 0.44411770766600966,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 1.936330590979196e-05,
+            "max_error": 0.029296875,
+            "edge_mae": 0.000602418091148138,
+            "iou": 0.9999292586304471
+          },
+          "ground_truth": {
+            "mae": 0.007312672678381205,
+            "max_error": 0.9996485710144043,
+            "edge_mae": null,
+            "iou": 0.9795733292746344
+          }
+        },
+        {
+          "name": "2#Aircraft#6#Parachute#5975444991_bea474d7e9_o.jpg",
+          "median_s": 0.44209595769643784,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 2.8986753022763878e-05,
+            "max_error": 0.02783203125,
+            "edge_mae": 0.0007576947100460529,
+            "iou": 0.9997452248969319
+          },
+          "ground_truth": {
+            "mae": 0.011742577888071537,
+            "max_error": 0.9997467994689941,
+            "edge_mae": null,
+            "iou": 0.9162768453617491
+          }
+        },
+        {
+          "name": "6#Automobile#3#Car#8128610055_71080d51e0_o.jpg",
+          "median_s": 0.4523167908191681,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 1.7750280676409602e-05,
+            "max_error": 0.028076171875,
+            "edge_mae": 0.00032676715636625886,
+            "iou": 0.9999559365114704
+          },
+          "ground_truth": {
+            "mae": 0.008916429243981838,
+            "max_error": 0.9994807243347168,
+            "edge_mae": null,
+            "iou": 0.9826539482111812
+          }
+        },
+        {
+          "name": "12#Graphics#1#Diagram#5495006497_cb8114614c_o.jpg",
+          "median_s": 0.44592558313161135,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 7.299672870431095e-05,
+            "max_error": 0.031982421875,
+            "edge_mae": 0.0006559400935657322,
+            "iou": 0.9996266246273654
+          },
+          "ground_truth": {
+            "mae": 0.022994503378868103,
+            "max_error": 0.9996094703674316,
+            "edge_mae": null,
+            "iou": 0.8910562751228227
+          }
+        },
+        {
+          "name": "17#Non-motor Vehicle#9#ShoppingCart#133296082_159ce361dc_o.jpg",
+          "median_s": 0.43967245798557997,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 0.00020289726671762764,
+            "max_error": 0.037841796875,
+            "edge_mae": 0.0006935455603525043,
+            "iou": 0.9993451640364088
+          },
+          "ground_truth": {
+            "mae": 0.05869223177433014,
+            "max_error": 0.9982585906982422,
+            "edge_mae": null,
+            "iou": 0.8432480489354842
+          }
+        },
+        {
+          "name": "20#Sports#5#Goal#IMG_20210514_231850.jpg",
+          "median_s": 0.4408805831335485,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 0.0001453781151212752,
+            "max_error": 0.041748046875,
+            "edge_mae": 0.0009175387094728649,
+            "iou": 0.9986421645396688
+          },
+          "ground_truth": {
+            "mae": 0.042257241904735565,
+            "max_error": 0.9992647171020508,
+            "edge_mae": null,
+            "iou": 0.7033562218143087
+          }
+        },
+        {
+          "name": "7#Electrical#1#Cable#4358606989_f612b12e3a_o.jpg",
+          "median_s": 0.43912495765835047,
+          "peak_bytes": 1268186528,
+          "reference": {
+            "mae": 6.0633472457993776e-05,
+            "max_error": 0.044677734375,
+            "edge_mae": 0.0010123911779373884,
+            "iou": 0.9988329180203767
+          },
+          "ground_truth": {
+            "mae": 0.020655622705817223,
+            "max_error": 0.999643087387085,
+            "edge_mae": null,
+            "iou": 0.7228971898466565
+          }
+        }
+      ]
+    },
+    "dis-flip": {
+      "precision": "fp16",
+      "size": 1024,
+      "low_memory": false,
+      "flip_ensemble": true,
+      "encoder_bits": null,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "11#Furniture#12#IroningTable#4545777531_d5212c4d38_o.jpg",
+          "median_s": 0.850001625251025,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0008123222505673766,
+            "max_error": 0.4923114776611328,
+            "edge_mae": 0.1588747650384903,
+            "iou": 0.979676915059927
+          },
+          "ground_truth": {
+            "mae": 0.0016291611827909946,
+            "max_error": 0.9990462064743042,
+            "edge_mae": null,
+            "iou": 0.9696470853534784
+          }
+        },
+        {
+          "name": "12#Graphics#3#Signboard#15080241895_a89f7b4c94_o.jpg",
+          "median_s": 0.8389202081598341,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0015347172738984227,
+            "max_error": 0.4903564453125,
+            "edge_mae": 0.10960163921117783,
+            "iou": 0.9932911603807786
+          },
+          "ground_truth": {
+            "mae": 0.004593130201101303,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9827000671135513
+          }
+        },
+        {
+          "name": "17#Non-motor Vehicle#12#Wheel#26427241113_ea60a91622_o.jpg",
+          "median_s": 0.8478740830905735,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0031943228095769882,
+            "max_error": 0.4949798583984375,
+            "edge_mae": 0.17964187264442444,
+            "iou": 0.9879133972370413
+          },
+          "ground_truth": {
+            "mae": 0.0054720258340239525,
+            "max_error": 0.999267578125,
+            "edge_mae": null,
+            "iou": 0.9844989364804974
+          }
+        },
+        {
+          "name": "4#Architecture#7#MemorialArchway#4773359650_a578b69dbc_o.jpg",
+          "median_s": 0.8545924169011414,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.001434133853763342,
+            "max_error": 0.4924774169921875,
+            "edge_mae": 0.14008073508739471,
+            "iou": 0.9883358043298411
+          },
+          "ground_truth": {
+            "mae": 0.003127938834950328,
+            "max_error": 0.999755859375,
+            "edge_mae": null,
+            "iou": 0.9785995870095738
+          }
+        },
+        {
+          "name": "11#Furniture#2#Bench#3397828627_5cba497412_o.jpg",
+          "median_s": 0.8589309169910848,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0019099204801023006,
+            "max_error": 0.4898948669433594,
+            "edge_mae": 0.14187322556972504,
+            "iou": 0.9909311174045267
+          },
+          "ground_truth": {
+            "mae": 0.004540404304862022,
+            "max_error": 0.9996333122253418,
+            "edge_mae": null,
+            "iou": 0.9818957491616729
+          }
+        },
+        {
+          "name": "14#Kitchenware#7#Stove#IMG_20210520_204727.jpg",
+          "median_s": 0.8421653751283884,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0028586392290890217,
+            "max_error": 0.4962501525878906,
+            "edge_mae": 0.0938551053404808,
+            "iou": 0.9873080269521054
+          },
+          "ground_truth": {
+            "mae": 0.00703121442347765,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9720099240718647
+          }
+        },
+        {
+          "name": "2#Aircraft#4#Helicopter#8853363685_0aebbb4f40_o.jpg",
+          "median_s": 0.8479010830633342,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0007602042751386762,
+            "max_error": 0.4836273193359375,
+            "edge_mae": 0.09061349183320999,
+            "iou": 0.9872526518206066
+          },
+          "ground_truth": {
+            "mae": 0.0030812369659543037,
+            "max_error": 0.9998676776885986,
+            "edge_mae": null,
+            "iou": 0.9559529923567264
+          }
+        },
+        {
+          "name": "6#Automobile#3#Car#7718085352_390e07dfc5_o.jpg",
+          "median_s": 0.8427779581397772,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.004324748180806637,
+            "max_error": 0.48679351806640625,
+            "edge_mae": 0.14712204039096832,
+            "iou": 0.9917418962533328
+          },
+          "ground_truth": {
+            "mae": 0.008219586685299873,
+            "max_error": 0.9997901320457458,
+            "edge_mae": null,
+            "iou": 0.9859617328268219
+          }
+        },
+        {
+          "name": "11#Furniture#4#Chair#2327246435_c47ab4f3aa_o.jpg",
+          "median_s": 0.853047666605562,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0047745839692652225,
+            "max_error": 0.49170494079589844,
+            "edge_mae": 0.11756541579961777,
+            "iou": 0.9733624315698252
+          },
+          "ground_truth": {
+            "mae": 0.010657263919711113,
+            "max_error": 0.999267578125,
+            "edge_mae": null,
+            "iou": 0.955207451752086
+          }
+        },
+        {
+          "name": "16#Music Instrument#7#Tuba#30110680307_0d923b4235_o.jpg",
+          "median_s": 0.8511483334004879,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.0020088255405426025,
+            "max_error": 0.46265411376953125,
+            "edge_mae": 0.06253448128700256,
+            "iou": 0.9926600333693073
+          },
+          "ground_truth": {
+            "mae": 0.007456283550709486,
+            "max_error": 0.9996169805526733,
+            "edge_mae": null,
+            "iou": 0.9792935598978305
+          }
+        },
+        {
+          "name": "2#Aircraft#6#Parachute#5975444991_bea474d7e9_o.jpg",
+          "median_s": 0.8466254589147866,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.004171022213995457,
+            "max_error": 0.48345947265625,
+            "edge_mae": 0.10671854019165039,
+            "iou": 0.965628723428476
+          },
+          "ground_truth": {
+            "mae": 0.012150834314525127,
+            "max_error": 0.9992616176605225,
+            "edge_mae": null,
+            "iou": 0.9187530866045106
+          }
+        },
+        {
+          "name": "6#Automobile#3#Car#8128610055_71080d51e0_o.jpg",
+          "median_s": 0.8506578747183084,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.003543582744896412,
+            "max_error": 0.47891998291015625,
+            "edge_mae": 0.06658858805894852,
+            "iou": 0.9894833010008124
+          },
+          "ground_truth": {
+            "mae": 0.008204244077205658,
+            "max_error": 0.9995978474617004,
+            "edge_mae": null,
+            "iou": 0.9882065163916608
+          }
+        },
+        {
+          "name": "12#Graphics#1#Diagram#5495006497_cb8114614c_o.jpg",
+          "median_s": 0.9193863328546286,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.009894713759422302,
+            "max_error": 0.48596858978271484,
+            "edge_mae": 0.08198021352291107,
+            "iou": 0.9455330531583104
+          },
+          "ground_truth": {
+            "mae": 0.02269408479332924,
+            "max_error": 0.9996504783630371,
+            "edge_mae": null,
+            "iou": 0.9076858108108108
+          }
+        },
+        {
+          "name": "17#Non-motor Vehicle#9#ShoppingCart#133296082_159ce361dc_o.jpg",
+          "median_s": 0.9093220829963684,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.01534535177052021,
+            "max_error": 0.46710205078125,
+            "edge_mae": 0.051942430436611176,
+            "iou": 0.9483008633306033
+          },
+          "ground_truth": {
+            "mae": 0.05887475609779358,
+            "max_error": 0.9985847473144531,
+            "edge_mae": null,
+            "iou": 0.8511695281667128
+          }
+        },
+        {
+          "name": "20#Sports#5#Goal#IMG_20210514_231850.jpg",
+          "median_s": 0.921804332640022,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.01841416209936142,
+            "max_error": 0.4937763214111328,
+            "edge_mae": 0.10761614888906479,
+            "iou": 0.8466299650924972
+          },
+          "ground_truth": {
+            "mae": 0.04294728487730026,
+            "max_error": 0.9992883205413818,
+            "edge_mae": null,
+            "iou": 0.7300429184549356
+          }
+        },
+        {
+          "name": "7#Electrical#1#Cable#4358606989_f612b12e3a_o.jpg",
+          "median_s": 0.9507208750583231,
+          "peak_bytes": 1686895420,
+          "reference": {
+            "mae": 0.008845807053148746,
+            "max_error": 0.4926013946533203,
+            "edge_mae": 0.1333344280719757,
+            "iou": 0.8611703837946859
+          },
+          "ground_truth": {
+            "mae": 0.017354005947709084,
+            "max_error": 0.9993014335632324,
+            "edge_mae": null,
+            "iou": 0.8028048205172192
+          }
+        }
+      ]
+    }
+  },
+  "flip_iou_comparison": [
+    {
+      "name": "11#Furniture#12#IroningTable#4545777531_d5212c4d38_o.jpg",
+      "base_iou": 0.9629613011777902,
+      "flip_iou": 0.9651639344262295,
+      "average_iou": 0.9696470853534784,
+      "base_mae": 0.0016504910308867693,
+      "average_mae": 0.0016291611827909946,
+      "extra_seconds": 0.4377280827611685
+    },
+    {
+      "name": "12#Graphics#3#Signboard#15080241895_a89f7b4c94_o.jpg",
+      "base_iou": 0.9817738748095551,
+      "flip_iou": 0.9821145765998707,
+      "average_iou": 0.9827000671135513,
+      "base_mae": 0.004632851108908653,
+      "average_mae": 0.004593130201101303,
+      "extra_seconds": 0.41239366633817554
+    },
+    {
+      "name": "17#Non-motor Vehicle#12#Wheel#26427241113_ea60a91622_o.jpg",
+      "base_iou": 0.9812686461145049,
+      "flip_iou": 0.9799858030168589,
+      "average_iou": 0.9844989364804974,
+      "base_mae": 0.0052969916723668575,
+      "average_mae": 0.0054720258340239525,
+      "extra_seconds": 0.3904971247538924
+    },
+    {
+      "name": "4#Architecture#7#MemorialArchway#4773359650_a578b69dbc_o.jpg",
+      "base_iou": 0.9806358310660097,
+      "flip_iou": 0.9702655701469249,
+      "average_iou": 0.9785995870095738,
+      "base_mae": 0.002574656158685684,
+      "average_mae": 0.003127938834950328,
+      "extra_seconds": 0.4290347909554839
+    },
+    {
+      "name": "11#Furniture#2#Bench#3397828627_5cba497412_o.jpg",
+      "base_iou": 0.9799141305378354,
+      "flip_iou": 0.9798478881381653,
+      "average_iou": 0.9818957491616729,
+      "base_mae": 0.004545620642602444,
+      "average_mae": 0.004540404304862022,
+      "extra_seconds": 0.4196478333324194
+    },
+    {
+      "name": "14#Kitchenware#7#Stove#IMG_20210520_204727.jpg",
+      "base_iou": 0.9681209890055221,
+      "flip_iou": 0.9677184332786075,
+      "average_iou": 0.9720099240718647,
+      "base_mae": 0.006926795467734337,
+      "average_mae": 0.00703121442347765,
+      "extra_seconds": 0.4181160842999816
+    },
+    {
+      "name": "2#Aircraft#4#Helicopter#8853363685_0aebbb4f40_o.jpg",
+      "base_iou": 0.9547505848615199,
+      "flip_iou": 0.9538243455181566,
+      "average_iou": 0.9559529923567264,
+      "base_mae": 0.0030507685150951147,
+      "average_mae": 0.0030812369659543037,
+      "extra_seconds": 0.41616970812901855
+    },
+    {
+      "name": "6#Automobile#3#Car#7718085352_390e07dfc5_o.jpg",
+      "base_iou": 0.9883875911391817,
+      "flip_iou": 0.9757193305054642,
+      "average_iou": 0.9859617328268219,
+      "base_mae": 0.00572322029620409,
+      "average_mae": 0.008219586685299873,
+      "extra_seconds": 0.4254755419678986
+    },
+    {
+      "name": "11#Furniture#4#Chair#2327246435_c47ab4f3aa_o.jpg",
+      "base_iou": 0.945925239547151,
+      "flip_iou": 0.9472902477901753,
+      "average_iou": 0.955207451752086,
+      "base_mae": 0.01079748198390007,
+      "average_mae": 0.010657263919711113,
+      "extra_seconds": 0.41659029200673103
+    },
+    {
+      "name": "16#Music Instrument#7#Tuba#30110680307_0d923b4235_o.jpg",
+      "base_iou": 0.979573134962536,
+      "flip_iou": 0.9779153930217457,
+      "average_iou": 0.9792935598978305,
+      "base_mae": 0.007312608417123556,
+      "average_mae": 0.007456283550709486,
+      "extra_seconds": 0.38460829202085733
+    },
+    {
+      "name": "2#Aircraft#6#Parachute#5975444991_bea474d7e9_o.jpg",
+      "base_iou": 0.9163260273358392,
+      "flip_iou": 0.9089798866623476,
+      "average_iou": 0.9187530866045106,
+      "base_mae": 0.011742180213332176,
+      "average_mae": 0.012150834314525127,
+      "extra_seconds": 0.38531633326783776
+    },
+    {
+      "name": "6#Automobile#3#Car#8128610055_71080d51e0_o.jpg",
+      "base_iou": 0.9826608106871626,
+      "flip_iou": 0.9864360893315681,
+      "average_iou": 0.9882065163916608,
+      "base_mae": 0.00891701690852642,
+      "average_mae": 0.008204244077205658,
+      "extra_seconds": 0.4225767091847956
+    },
+    {
+      "name": "12#Graphics#1#Diagram#5495006497_cb8114614c_o.jpg",
+      "base_iou": 0.8910482592286563,
+      "flip_iou": 0.8957356801676523,
+      "average_iou": 0.9076858108108108,
+      "base_mae": 0.02299259603023529,
+      "average_mae": 0.02269408479332924,
+      "extra_seconds": 0.41518174996599555
+    },
+    {
+      "name": "17#Non-motor Vehicle#9#ShoppingCart#133296082_159ce361dc_o.jpg",
+      "base_iou": 0.8432234959710996,
+      "flip_iou": 0.8445724044314051,
+      "average_iou": 0.8511695281667128,
+      "base_mae": 0.058694418519735336,
+      "average_mae": 0.05887475609779358,
+      "extra_seconds": 0.3976278747431934
+    },
+    {
+      "name": "20#Sports#5#Goal#IMG_20210514_231850.jpg",
+      "base_iou": 0.7032586034988065,
+      "flip_iou": 0.6954492327978902,
+      "average_iou": 0.7300429184549356,
+      "base_mae": 0.04225411266088486,
+      "average_mae": 0.04294728487730026,
+      "extra_seconds": 0.41071887500584126
+    },
+    {
+      "name": "7#Electrical#1#Cable#4358606989_f612b12e3a_o.jpg",
+      "base_iou": 0.722927619387517,
+      "flip_iou": 0.8206312880521611,
+      "average_iou": 0.8028048205172192,
+      "base_mae": 0.02065335586667061,
+      "average_mae": 0.017354005947709084,
+      "extra_seconds": 0.4162080828100443
+    }
+  ]
+}
