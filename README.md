@@ -1,6 +1,6 @@
 # BEN3 MLX
 
-Native Apple Silicon inference for the public BEN3 multi-hypothesis background removal generator. The Python implementation uses MLX, with no PyTorch, Transformers, CUDA or ComfyUI dependency at runtime. This is an independent port, not an official Prama release.
+Native Apple Silicon inference for the public BEN3 multi-hypothesis background removal generator. **Early development:** image inference is functional; additional quality and performance validation is in progress. The Python implementation uses MLX, with no PyTorch, Transformers, CUDA or ComfyUI dependency at runtime. This is an independent port, not an official Prama release.
 
 ## Install and run
 
@@ -34,7 +34,7 @@ The API returns RGBA images rather than the upstream (foreground, mask) tuple. M
 - MLX fused scaled dot-product attention; NHWC convolution
 - Strict tensor key and shape checking, OIHW/IOHW to MLX conversion
 
-## Validation (pre-release)
+## Validation (early development)
 
 Apple M1 Max, 32 GB, MLX 0.32.2, PyTorch 2.10.0 CPU (4 threads), Transformers 5.17.0. The third-party FP32 safetensors checkpoint was verified element-for-element against the official PTH (371 tensors). Both engines use identical normalized input. Forward-only warm timing from one measured warm call per case; no file decoding, loading or output encoding included. These are initial measurements, not a statistical benchmark; other workloads may affect timing.
 

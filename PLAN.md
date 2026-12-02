@@ -7,7 +7,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Pinned upstream 852e1a702beec9ab1d2fed2f09c9e36899f14c4e; official and converted FP32 tensors identical (371/371).
 - Native encoder/decoder, image and bounded batch API, CLI, tests and initial FP32/FP16 parity implemented. Fixed FP16 pooling overflow. See README for measured results.
 - The separately released FP16 checkpoint matched the FP32 cast exactly (371/371); automatic download, native-only inference, CLI and visual compositing passed in a clean environment.
-- Next: test broader images (photos, hair, translucent objects, line art) and video frame consistency; MPS comparison, repeated benchmark, release review. Publish only after these gates and source/weight license review.
+- Next: test broader images (photos, hair, translucent objects, line art) and video frame consistency; MPS comparison, repeated benchmark, release review. Model release remains subject to these gates; source may be published as a work-in-progress with explicit limitations.
 
 ## Performance and quality frontier
 - Establish repeated same-environment baseline, with peak allocator memory, single-image latency and batch throughput (not CPU-only speedup).
@@ -17,5 +17,5 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Hugging Face distribution
 - Export FP32 and FP16 native MLX weights with explicit layout metadata, validate strict round-trip and real inference; model card and upstream licenses alongside weights. Host source on GitHub and weights on Hugging Face, no weights in GitHub.
 - Native export validated: 355 inference tensors; both native files reproduced baseline alpha bit-for-bit on the local illustration.
-- Upload blocked: no Hugging Face CLI token in this environment. Authenticate with a write-capable account, select its namespace, then publish the reviewed model and pin its revision in the source README.
+- Source publication authorized by maintainer; Hugging Face upload currently blocked by missing CLI authentication. Authenticate with a write-capable account, select its namespace, then publish the reviewed model and pin its revision in the source README.
 - Selected-hypothesis optimization retained (bit-identical in tested FP16/FP32 and batch 2); experimental Metal resize rejected for higher single-image peak memory and FP16 numerical drift.
