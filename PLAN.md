@@ -24,3 +24,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Implemented optional 64-row halo-striped decoder residual blocks; FP16/FP32 15-image parity and eight labeled DIS5K examples recorded. Default path remains unchanged.
 - Resolution sweep and 8/4-bit encoder quantization rejected as defaults because of quality loss; other algebraic/graph optimizations did not establish an overall win. Raw images and intermediate arrays are not kept.
 - Next: controlled repeat measurements with idle GPU; broader stratified DIS5K and actual alpha-matting benchmarks, MPS comparison, video temporal consistency; investigate fused kernels and selective mixed-precision only if they improve measured tradeoffs. Do not call the eight-image subset a full benchmark.
+
+## Next frontier: selective precision and graph optimization
+- Profile encoder, decoder, and mask head separately on the real GPU; compare packed QKV, compiled pointwise blocks and selective encoder quantization against the same FP16 reference. Retain only a measured speed/memory benefit with no material alpha degradation; keep existing default otherwise.
+- Use a broader, fixed labeled subset and actual photographs/illustrations; report worst-case boundary errors, not only global IoU.
