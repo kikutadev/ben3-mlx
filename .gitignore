@@ -1,0 +1,6 @@
+research/
+.venv/
+__pycache__/
+*.pyc
+weights/
+.pytest_cache/
