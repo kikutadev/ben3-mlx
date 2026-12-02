@@ -29,6 +29,7 @@ def main():
     p.add_argument("--precision",choices=["fp32","fp16"],default="fp16")
     p.add_argument("--size",type=int,default=1024)
     p.add_argument("--low-memory",action="store_true")
+    p.add_argument("--encoder-bits",type=int,choices=[4,8],help="experimental encoder linear-only quantization")
     p.add_argument("--repeat",type=int,default=3)
     p.add_argument("--reference",type=Path)
     p.add_argument("--save-reference",type=Path)
@@ -37,6 +38,10 @@ def main():
     if a.repeat<1:p.error("repeat must be positive")
     manifest=json.loads(a.manifest.read_text())
     model=BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory)
+    if a.encoder_bits:
+        import mlx.nn as nn
+        nn.quantize(model.model.encoder,group_size=64,bits=a.encoder_bits,class_predicate=lambda path,mod:isinstance(mod,nn.Linear))
+        mx.eval(model.model.parameters())
     rows=[]
     if a.save_reference:a.save_reference.mkdir(parents=True,exist_ok=True)
     for i,item in enumerate(manifest):
@@ -66,6 +71,6 @@ def main():
             row["ground_truth"]=metrics(arr,gt)
         rows.append(row)
         print(json.dumps(row),flush=True)
-    report=dict(precision=a.precision,size=a.size,low_memory=a.low_memory,repeat=a.repeat,rows=rows)
+    report=dict(precision=a.precision,size=a.size,low_memory=a.low_memory,encoder_bits=a.encoder_bits,repeat=a.repeat,rows=rows)
     if a.report:a.report.write_text(json.dumps(report,indent=2)+"\n")
 if __name__=="__main__": main()
