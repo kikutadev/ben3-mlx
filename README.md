@@ -60,7 +60,7 @@ python tests/compare_upstream.py --weights weights/ben3.safetensors --image char
 
 ## Scope and limitations
 
-Only the public generator is included. The proprietary MHFNet fusion network is not available. Images and bounded batches are supported; video CLI and package publication are still pending. FP16 is not guaranteed to match the reference on all boundary pixels.
+Only the public generator is included. The proprietary MHFNet fusion network is not available. Images, bounded batches and constant-rate video are supported; package publication is still pending. FP16 is not guaranteed to match the reference on all boundary pixels.
 
 ## Licensing and provenance
 
@@ -179,3 +179,33 @@ A 3840x2160 resized photograph with all three optional switches (low-memory, fli
 Fused custom Metal RoPE produced bit-identical alpha on four FP16 images, but alternating trials under concurrent GPU load did not establish a reliable speed benefit. The stock implementation remains in use.
 
 Reproduce the alpha evaluation with `tools/fetch_aim_subset.py` (see offsets in [measurements](benchmarks/alpha-refinement-20261203.json)) followed by `python tests/bench_alpha.py research/aim/manifest.json --report research/aim-result.json`. Dataset images are not bundled.
+
+### Streaming video (lossless alpha)
+
+With `ffmpeg` installed, run:
+
+```sh
+ben3-mlx-video input.mp4 -o foreground.mov --low-memory --refine-edges
+ben3-mlx-video input.mp4 -o foreground.mkv --low-memory --temporal
+```
+
+The MOV uses QuickTime Animation (qtrle); MKV uses FFV1 with BGRA. Both preserve every output RGBA pixel losslessly. The default video precision is FP16, batch size 1. The output is silent and constant-frame-rate using the nominal input rate; variable frame timestamps and audio are not copied. An existing output is never overwritten. FFV1 is more compact but MOV may be easier to use in editing software.
+
+Python streaming API: `model.iter_inference(images, batch_size=1)` yields RGBA images from any image iterable; `model.iter_masks(images, batch_size=1)` yields (EXIF-oriented source image, uint8 alpha). Consume the iterator incrementally for bounded memory. The list-returning image APIs remain available.
+
+Optional `--temporal` applies one-frame-history motion compensation using CPU OpenCV DIS optical flow, forward/backward and photometric confidence, and a mask-difference gate. It is a heuristic, not a trained video matting network. A luminance discontinuity resets the history; difficult cuts, occlusion, rapid or nonrigid motion can still cause artifacts. Off by default.
+
+M1 Max 32 GB, 1024px FP16 inference on 16 frames of a 1536x1024 illustration clip, warm-up excluded; includes decoding and mask/RGBA conversion, not video encoding:
+
+| Mode | Frames/s | MLX peak GB |
+|---|---:|---:|
+| Batch 1 | 3.11 | 1.69 |
+| Batch 2 | 3.22 | 2.41 |
+| Batch 4 | 3.14 | 4.39 |
+| Batch 1 low-memory | 2.97 | 1.27 |
+
+The 60-frame low-memory + edge-refinement end-to-end MOV run took 21.39 s (2.81 fps). All decoded alpha frames matched the inference output byte-for-byte. MLX active memory remained 224.1 MB at frames 1/16/32/60 and peak stabilized at 1.268 GB; process high-water RSS at frame 60 was 599.7 MB, a separate metric. Re-encoding to FFV1 reduced the two-second clip from 116.1 MB to 86.5 MB with all 60 RGBA frame hashes identical; direct MKV encoding also matched the first four frames.
+
+Motion-compensated stabilization reduced known-motion-aligned alpha differences by 22.7%, 5.8%, and 10.6% on three translated AIM-500 stills (animal, plant, transparent object), with a slightly lower mean absolute error against their transformed masks in all three cases. The median additional filter time was about 15 ms at 768x512. These are synthetic translation tests, not proof of stability on arbitrary natural video. A 12-frame animated illustration clip with temporal + refinement + low-memory also encoded successfully and sampled frames were visually checked.
+
+See [video measurements](benchmarks/video-20261203.json), `tests/bench_video.py` and `tests/bench_temporal.py`. Use `python tools/fetch_aim_subset.py research/aim --offsets 47 217 489` to recreate the known-motion inputs. Source video and test images are not redistributed.

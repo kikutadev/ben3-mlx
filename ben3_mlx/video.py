@@ -1,0 +1,121 @@
+"""Bounded-memory video inference with lossless RGBA video output."""
+import argparse
+import math
+import os
+from pathlib import Path
+from fractions import Fraction
+import shutil
+import subprocess
+import tempfile
+import cv2
+import numpy as np
+from .temporal import TemporalAlpha
+from PIL import Image
+from . import BEN3
+
+
+def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False):
+    """Process a constant-rate video; write a silent, lossless RGBA MOV or MKV.
+
+    Frame timestamps are represented by the nominal source frame rate.
+    Variable-rate timing and audio are not copied. Refuse existing output.
+    Optional temporal blending retains one previous alpha frame.
+    """
+    source,output=Path(source),Path(output)
+    codecs={".mov":["-c:v","qtrle","-pix_fmt","argb"],
+            ".mkv":["-c:v","ffv1","-level","3","-pix_fmt","bgra","-threads","4"]}
+    suffix=output.suffix.lower()
+    if suffix not in codecs:
+        raise ValueError("Output must be .mov (QuickTime Animation) or .mkv (FFV1)")
+    if output.exists() or output.resolve()==source.resolve():
+        raise FileExistsError(output)
+    if batch_size<1 or (limit is not None and limit<1):
+        raise ValueError("batch_size and limit must be positive")
+    ffmpeg=shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg is required for video output")
+    cap=cv2.VideoCapture(str(source))
+    tmp=None
+    proc=None
+    try:
+        if not cap.isOpened():
+            raise OSError(f"Cannot open input: {source}")
+        fps=cap.get(cv2.CAP_PROP_FPS)
+        if not math.isfinite(fps) or fps<=0:
+            raise ValueError("Input video has no valid frame rate")
+        ok,first=cap.read()
+        if not ok:
+            raise OSError("Input contains no decodable frames")
+        h,w=first.shape[:2]
+        def frames():
+            yield Image.fromarray(cv2.cvtColor(first,cv2.COLOR_BGR2RGB))
+            count=1
+            while limit is None or count<limit:
+                ok,frame=cap.read()
+                if not ok:
+                    break
+                if frame.shape[:2]!=(h,w):
+                    raise ValueError("Changing frame dimensions are unsupported")
+                yield Image.fromarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB))
+                count+=1
+        output.parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.NamedTemporaryFile(prefix=".ben3-",suffix=suffix,dir=output.parent,delete=False) as f:
+            tmp=Path(f.name)
+        proc=subprocess.Popen([ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-y",
+            "-f","rawvideo","-pixel_format","rgba","-video_size",f"{w}x{h}",
+            "-framerate",str(Fraction(fps).limit_denominator(1001)),"-i","pipe:0","-an",*codecs[suffix],str(tmp)],
+            stdin=subprocess.PIPE)
+        count=0
+        smoother=TemporalAlpha() if temporal else None
+        for rgba in model.iter_inference(frames(),batch_size):
+            if rgba.mode!="RGBA" or rgba.size!=(w,h):
+                raise ValueError("Inference returned an invalid RGBA frame")
+            if smoother:
+                rgb=np.asarray(rgba.convert("RGB"))
+                alpha=np.asarray(rgba.getchannel("A"),dtype=np.float32)/255
+                alpha=smoother.update(rgb,alpha)
+                rgba.putalpha(Image.fromarray(np.rint(alpha*255).astype(np.uint8)))
+            proc.stdin.write(rgba.tobytes())
+            count+=1
+        proc.stdin.close()
+        if proc.wait()!=0 or count==0:
+            raise RuntimeError("Video encoding failed")
+        # Atomic publication without overwriting another writer's output.
+        os.link(tmp,output)
+        return count
+    finally:
+        cap.release()
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        if proc is not None and proc.stdin is not None and not proc.stdin.closed:
+            try:
+                proc.stdin.close()
+            except BrokenPipeError:
+                pass
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("input",type=Path)
+    p.add_argument("-o","--output",type=Path,required=True)
+    p.add_argument("--weights",type=Path)
+    p.add_argument("--size",type=int,default=1024)
+    p.add_argument("--precision",choices=("fp16","fp32"),default="fp16")
+    p.add_argument("--batch-size",type=int,default=1)
+    p.add_argument("--low-memory",action="store_true")
+    p.add_argument("--refine-edges",action="store_true")
+    p.add_argument("--flip-ensemble",action="store_true")
+    p.add_argument("--temporal",action="store_true",help="optional motion-compensated alpha stabilization")
+    a=p.parse_args()
+    if a.batch_size<1:p.error("batch-size must be positive")
+    model=BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,
+               refine_edges=a.refine_edges,flip_ensemble=a.flip_ensemble)
+    count=segment_video(model,a.input,a.output,batch_size=a.batch_size,temporal=a.temporal)
+    print(f"{count} frames -> {a.output}")
+
+
+if __name__=="__main__":
+    main()

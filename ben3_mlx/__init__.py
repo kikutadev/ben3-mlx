@@ -1,5 +1,6 @@
 """BEN3 background removal with MLX."""
 from pathlib import Path
+from itertools import islice
 import numpy as np
 from PIL import Image, ImageOps
 import cv2
@@ -74,12 +75,14 @@ class BEN3:
         mx.eval(alpha)
         flipped=mx.sigmoid(self.model.selected(x[:,:,::-1,:]))[:,:,::-1,:]
         return (alpha.astype(mx.float32)+flipped.astype(mx.float32))*0.5
-    def predict_masks(self,images,batch_size=1):
+    def iter_masks(self,images,batch_size=1):
+        """Yield (oriented source image, uint8 alpha), at most one batch in memory."""
         if batch_size < 1: raise ValueError("batch_size must be positive")
-        images=list(images)
-        result=[]
-        for start in range(0,len(images),batch_size):
-            batch=images[start:start+batch_size]
+        source=iter(images)
+        while True:
+            batch=list(islice(source,batch_size))
+            if not batch:
+                return
             masks=self.forward(self.preprocess(batch))
             mx.eval(masks)
             for im,mask in zip(batch,masks):
@@ -89,16 +92,24 @@ class BEN3:
                 if self.refine_edges:
                     refined=refine_alpha(np.asarray(oriented.convert("RGB")),
                                          np.array(alpha[0,:,:,0]))
-                    result.append(np.rint(refined*255).astype(np.uint8))
+                    output=np.rint(refined*255).astype(np.uint8)
                 else:
-                    result.append(np.array(mx.round(alpha[0,:,:,0]*255).astype(mx.uint8)))
-        return result
+                    output=np.array(mx.round(alpha[0,:,:,0]*255).astype(mx.uint8))
+                yield oriented,output
+            del masks,batch
+
+    def iter_inference(self,images,batch_size=1):
+        """Yield original-resolution RGBA images without retaining previous frames."""
+        for im,mask in self.iter_masks(images,batch_size):
+            rgba=im.convert("RGBA")
+            rgba.putalpha(Image.fromarray(mask))
+            yield rgba
+
+    def predict_masks(self,images,batch_size=1):
+        return [mask for _,mask in self.iter_masks(images,batch_size)]
+
     def inference(self,images,batch_size=1):
         single=isinstance(images,Image.Image)
-        items=[images] if single else list(images)
-        foregrounds=[]
-        for im,mask in zip(items,self.predict_masks(items,batch_size)):
-            rgba=ImageOps.exif_transpose(im).convert("RGBA")
-            rgba.putalpha(Image.fromarray(mask))
-            foregrounds.append(rgba)
+        items=[images] if single else images
+        foregrounds=list(self.iter_inference(items,batch_size))
         return foregrounds[0] if single else foregrounds

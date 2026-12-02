@@ -1,0 +1,150 @@
+{
+  "hardware": "Apple M1 Max 32 GB",
+  "precision": "fp16",
+  "input_size": 1024,
+  "source": "local animated illustration, 1536x1024 at 30 fps; not redistributed",
+  "notes": [
+    "16-frame stream with warm-up, decoder and alpha output included, encoder excluded. Single run per configuration, no claim of statistically significant speed difference.",
+    "MLX allocator peak and process high-water RSS are distinct, not additive. 60-frame e2e includes edge refinement, decoding and MOV encoding.",
+    "Temporal evaluation uses three AIM-500 viewer images translated with known affine motion; not natural video ground truth. Label re-encoding can affect absolute alpha metrics."
+  ],
+  "batch_runs": [
+    {
+      "batch": 1,
+      "low_memory": false,
+      "frames": 16,
+      "seconds": 5.149185541085899,
+      "fps": 3.10728752582992,
+      "peak_bytes": 1688992572,
+      "rss_bytes": 468860928
+    },
+    {
+      "batch": 2,
+      "low_memory": false,
+      "frames": 16,
+      "seconds": 4.974805208854377,
+      "fps": 3.21620632934984,
+      "peak_bytes": 2405517802,
+      "rss_bytes": 488767488
+    },
+    {
+      "batch": 4,
+      "low_memory": false,
+      "frames": 16,
+      "seconds": 5.091035000048578,
+      "fps": 3.14277941515769,
+      "peak_bytes": 4385717664,
+      "rss_bytes": 555745280
+    },
+    {
+      "batch": 1,
+      "low_memory": true,
+      "frames": 16,
+      "seconds": 5.391033874824643,
+      "fps": 2.9678908297567395,
+      "peak_bytes": 1268186528,
+      "rss_bytes": 466419712
+    }
+  ],
+  "temporal": [
+    {
+      "name": "o_1b4c1dfc",
+      "category": "animal",
+      "mae": {
+        "base": 0.022995947084079187,
+        "ema": 0.02248898319279154,
+        "flow": 0.02293978538364172
+      },
+      "motion_aligned_delta": {
+        "base": 0.004954540805721825,
+        "ema": 0.004555214979601177,
+        "flow": 0.0038300376300784674
+      },
+      "flow_seconds": 0.015028832945972681
+    },
+    {
+      "name": "o_701f4571",
+      "category": "plant",
+      "mae": {
+        "base": 0.02435772477959593,
+        "ema": 0.028194955084472895,
+        "flow": 0.02371432927126686
+      },
+      "motion_aligned_delta": {
+        "base": 0.011865695007145405,
+        "ema": 0.01838227810168808,
+        "flow": 0.01117340208623897
+      },
+      "flow_seconds": 0.015050208196043968
+    },
+    {
+      "name": "o_fabaf6e3",
+      "category": "transparent",
+      "mae": {
+        "base": 0.17909888053933778,
+        "ema": 0.17879558727145195,
+        "flow": 0.178987139215072
+      },
+      "motion_aligned_delta": {
+        "base": 0.0029560818485069003,
+        "ema": 0.0035831962966106153,
+        "flow": 0.0026416752318089657
+      },
+      "flow_seconds": 0.01504008425399661
+    }
+  ],
+  "temporal_aim_offsets": [
+    47,
+    217,
+    489
+  ],
+  "end_to_end": {
+    "frames": 60,
+    "seconds": 21.38574937498197,
+    "fps": 2.8056066190596414,
+    "meta": {
+      "width": 1536,
+      "height": 1024,
+      "pix_fmt": "argb",
+      "r_frame_rate": "30/1",
+      "duration": "2.000000",
+      "nb_frames": "60"
+    },
+    "alpha_exact_frames": 60,
+    "first": {
+      "peak": 1259797920,
+      "active": 224099742,
+      "rss": 477069312
+    },
+    "frame_16": {
+      "peak": 1268186528,
+      "active": 224099742,
+      "rss": 595066880
+    },
+    "frame_32": {
+      "peak": 1268186528,
+      "active": 224099742,
+      "rss": 599588864
+    },
+    "last": {
+      "peak": 1268186528,
+      "active": 224099742,
+      "rss": 599719936
+    },
+    "peak": 1268186528,
+    "output_bytes": 116145079
+  },
+  "actual_temporal": {
+    "frames": 12,
+    "seconds": 4.624985457863659,
+    "low_memory": true,
+    "refine_edges": true
+  },
+  "lossless_compression": {
+    "mov_bytes": 116145079,
+    "mkv_bytes": 86457460,
+    "rgba_identical_frames": 60,
+    "conversion_seconds": 1.228,
+    "native_mkv_identical_frames": 4
+  }
+}
