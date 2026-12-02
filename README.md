@@ -60,7 +60,7 @@ python tests/compare_upstream.py --weights weights/ben3.safetensors --image char
 
 ## Scope and limitations
 
-Only the public generator is included. The proprietary MHFNet fusion network is not available. Images and bounded batches are supported; video CLI, broader benchmark, comparison against MPS and package publication are still pending. FP16 is not guaranteed to match the reference on all boundary pixels.
+Only the public generator is included. The proprietary MHFNet fusion network is not available. Images and bounded batches are supported; video CLI and package publication are still pending. FP16 is not guaranteed to match the reference on all boundary pixels.
 
 ## Licensing and provenance
 
@@ -114,3 +114,15 @@ Resolution sweep (same eight labeled examples, FP16; high resolutions use low-me
 Encoder linear-only 8-bit and 4-bit weight quantization (group size 64) reduced resident parameter bytes from 232 MB to 153 MB and 110 MB, respectively, but minimum mask IoU against FP16 was 0.99050 and 0.94380 on five illustrations. Worst mean soft-alpha error on the reference's partially transparent band was 0.0640 and 0.6098; quantization is not shipped as a quality-preserving default. Batch-norm folding, moving pointwise projection before resize, explicit graph barriers and transpose-convolution pixel shuffle were investigated; no reliably superior quality/speed/memory tradeoff was established.
 
 For reproducibility, `tests/bench_quality.py` accepts an image/label manifest and saves row-level metrics. See [frontier measurements](benchmarks/frontier-20261203.json). The public test photograph was OpenCV 4.12.0 `samples/data/messi5.jpg`; the glass/hair crop was from StudioYebisu's `assets/krea2_anime_samples.png` at the pinned conversion revision (crop rectangle 24,68,564,879). DIS5K sample IDs and selection rule are in the report. The original and low-memory masks were compared at a common 1024 square grid; binary dataset labels do not measure true glass matting. The visual review of the glass/hair example found similar FP16/FP32 cutouts but remaining foreground foliage and baked-in background within the glass.
+
+
+### Apple GPU comparison (PyTorch MPS vs MLX)
+
+M1 Max 32 GB, PyTorch 2.10.0 MPS vs MLX 0.32.2, published MLX commit `74b9035` (not the later low-memory mode). Five common images: DIS5K stairs and tank, a local detailed illustration, PyTorch Hub dog and scikit-image astronaut. Identical FP32 source checkpoint, precision, normalized input at 1024×1024, batch 1. Two warm-ups and three synchronized forward calls per image; median of image medians. CPU fallback disabled.
+
+| Precision | Official MPS | MLX all heads | MPS selected + skip unused block | MLX selected | Speedup vs matched MPS |
+|---|---:|---:|---:|---:|---:|
+| FP32 | 1016 ms | 642 ms | 940 ms | 579 ms | 1.62× |
+| FP16 | 924 ms | 453 ms | 935 ms | 405 ms | 2.31× |
+
+MLX all-head mode still skips the unused final ViT block; the matched MPS column skips that block, final norm and unused mask heads. These MPS changes produced identical alpha to stock MPS on all five images. FP32 masks had 1.0 thresholded IoU between engines; FP16 minimum IoU was 0.999481, mean edge absolute error per image at most 0.001536 on the 0–1 alpha scale. This is agreement with upstream, not independent matting accuracy; both engines left small residual background fragments on the illustration and grass around the dog. MPS driver allocation and MLX allocator peak measure different things, so no memory reduction ratio is claimed. See [full measurements](benchmarks/mps-20261203.json) and `tests/bench_mps.py --help`. Timing does not include preprocessing or PNG encoding.

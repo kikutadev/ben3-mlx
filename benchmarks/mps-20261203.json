@@ -1,0 +1,834 @@
+{
+  "hardware": "Apple M1 Max 32 GB",
+  "mlx_commit": "74b9035",
+  "upstream_commit": "852e1a702beec9ab1d2fed2f09c9e36899f14c4e",
+  "notes": [
+    "Five common images; FP16 stock MPS and MLX runs originally included a sixth sports photograph. FP32 rerun after concurrent workloads finished.",
+    "Three synchronized forward calls after two warm-ups per image; median of per-image medians; model loading, CPU preprocessing and output encoding excluded.",
+    "MPS selected mode skips last unused encoder block and normalization as well as unused mask heads. MLX all mode also skips unused last encoder block. CPU fallback disabled.",
+    "MPS driver allocation includes cached allocations, MLX peak is allocator peak, not directly comparable."
+  ],
+  "images": [
+    {
+      "name": "Stairs",
+      "dataset": "nobg/DIS5K",
+      "split": "DIS_TE4",
+      "offset": 300
+    },
+    {
+      "name": "Illustration",
+      "source": "local illustration, not redistributed"
+    },
+    {
+      "name": "Tank",
+      "dataset": "nobg/DIS5K",
+      "split": "DIS_TE3",
+      "offset": 300
+    },
+    {
+      "name": "Fluffy dog",
+      "source": "https://raw.githubusercontent.com/pytorch/hub/master/images/dog.jpg"
+    },
+    {
+      "name": "Astronaut portrait",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.22.0/skimage/data/astronaut.png"
+    }
+  ],
+  "runs": {
+    "fp32-mps-all": {
+      "engine": "mps",
+      "precision": "fp32",
+      "mode": "all",
+      "skip_unused_encoder": false,
+      "version": "2.10.0",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 1.0204025418497622,
+          "min_s": 1.014842334203422,
+          "max_s": 1.0297425827011466,
+          "times_s": [
+            1.0204025418497622,
+            1.0297425827011466,
+            1.014842334203422
+          ],
+          "allocated_bytes": 489629696,
+          "memory_metric_bytes": 6047301632,
+          "choice": 2,
+          "alpha_mean": 0.4892747700214386,
+          "gt_iou": 0.9124894129184683
+        },
+        {
+          "name": "Illustration",
+          "median_s": 1.0093210423365235,
+          "min_s": 0.999630999751389,
+          "max_s": 1.0116027919575572,
+          "times_s": [
+            1.0116027919575572,
+            0.999630999751389,
+            1.0093210423365235
+          ],
+          "allocated_bytes": 489629696,
+          "memory_metric_bytes": 6047318016,
+          "choice": 0,
+          "alpha_mean": 0.38145729899406433
+        },
+        {
+          "name": "Tank",
+          "median_s": 1.016284208279103,
+          "min_s": 1.0096154580824077,
+          "max_s": 1.0203469577245414,
+          "times_s": [
+            1.016284208279103,
+            1.0203469577245414,
+            1.0096154580824077
+          ],
+          "allocated_bytes": 489629696,
+          "memory_metric_bytes": 6047318016,
+          "choice": 2,
+          "alpha_mean": 0.13147656619548798,
+          "gt_iou": 0.9767690825393427
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 1.0141285411082208,
+          "min_s": 1.0127950832247734,
+          "max_s": 1.0153652499429882,
+          "times_s": [
+            1.0127950832247734,
+            1.0141285411082208,
+            1.0153652499429882
+          ],
+          "allocated_bytes": 489629696,
+          "memory_metric_bytes": 6047318016,
+          "choice": 2,
+          "alpha_mean": 0.33457881212234497
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 1.018815082963556,
+          "min_s": 1.014389082789421,
+          "max_s": 1.0265506659634411,
+          "times_s": [
+            1.0265506659634411,
+            1.018815082963556,
+            1.014389082789421
+          ],
+          "allocated_bytes": 489629696,
+          "memory_metric_bytes": 6047318016,
+          "choice": 2,
+          "alpha_mean": 0.5314208269119263
+        }
+      ],
+      "median_s": 1.016284208279103
+    },
+    "fp32-mps-selected": {
+      "engine": "mps",
+      "precision": "fp32",
+      "mode": "selected",
+      "skip_unused_encoder": true,
+      "version": "2.10.0",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.9401205838657916,
+          "min_s": 0.9394025830551982,
+          "max_s": 0.9433294576592743,
+          "times_s": [
+            0.9394025830551982,
+            0.9401205838657916,
+            0.9433294576592743
+          ],
+          "allocated_bytes": 458126080,
+          "memory_metric_bytes": 6043107328,
+          "choice": 2,
+          "alpha_mean": 0.4892747700214386,
+          "gt_iou": 0.9124894129184683
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.942461334168911,
+          "min_s": 0.9282054579816759,
+          "max_s": 0.9477386251091957,
+          "times_s": [
+            0.9477386251091957,
+            0.9282054579816759,
+            0.942461334168911
+          ],
+          "allocated_bytes": 458126080,
+          "memory_metric_bytes": 6043123712,
+          "choice": 0,
+          "alpha_mean": 0.38145729899406433
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.935716665815562,
+          "min_s": 0.9258771250024438,
+          "max_s": 0.9443304580636322,
+          "times_s": [
+            0.9443304580636322,
+            0.935716665815562,
+            0.9258771250024438
+          ],
+          "allocated_bytes": 458126080,
+          "memory_metric_bytes": 6043123712,
+          "choice": 2,
+          "alpha_mean": 0.13147656619548798,
+          "gt_iou": 0.9767690825393427
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.9398991670459509,
+          "min_s": 0.9343550410121679,
+          "max_s": 0.9494702089577913,
+          "times_s": [
+            0.9398991670459509,
+            0.9494702089577913,
+            0.9343550410121679
+          ],
+          "allocated_bytes": 458126080,
+          "memory_metric_bytes": 6043123712,
+          "choice": 2,
+          "alpha_mean": 0.33457881212234497
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.9397082920186222,
+          "min_s": 0.9314819169230759,
+          "max_s": 0.9428568752482533,
+          "times_s": [
+            0.9428568752482533,
+            0.9314819169230759,
+            0.9397082920186222
+          ],
+          "allocated_bytes": 458126080,
+          "memory_metric_bytes": 6043123712,
+          "choice": 2,
+          "alpha_mean": 0.5314208269119263
+        }
+      ],
+      "median_s": 0.9398991670459509
+    },
+    "fp32-mlx-all": {
+      "engine": "mlx",
+      "precision": "fp32",
+      "mode": "all",
+      "skip_unused_encoder": false,
+      "version": "0.32.2",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.6423778338357806,
+          "min_s": 0.6373077919706702,
+          "max_s": 0.652234208304435,
+          "times_s": [
+            0.6423778338357806,
+            0.6373077919706702,
+            0.652234208304435
+          ],
+          "allocated_bytes": 481226560,
+          "memory_metric_bytes": 3376953324,
+          "choice": 2,
+          "alpha_mean": 0.4892745614051819,
+          "gt_iou": 0.9124894129184683
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.6449710829183459,
+          "min_s": 0.6441424582153559,
+          "max_s": 0.645369625184685,
+          "times_s": [
+            0.6449710829183459,
+            0.6441424582153559,
+            0.645369625184685
+          ],
+          "allocated_bytes": 481226560,
+          "memory_metric_bytes": 3376953324,
+          "choice": 0,
+          "alpha_mean": 0.38145729899406433
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.6465812083333731,
+          "min_s": 0.6392777496948838,
+          "max_s": 0.6467257076874375,
+          "times_s": [
+            0.6392777496948838,
+            0.6465812083333731,
+            0.6467257076874375
+          ],
+          "allocated_bytes": 481226560,
+          "memory_metric_bytes": 3376953324,
+          "choice": 2,
+          "alpha_mean": 0.13147656619548798,
+          "gt_iou": 0.9767690825393427
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.6414647498168051,
+          "min_s": 0.6332007921300828,
+          "max_s": 0.6449313331395388,
+          "times_s": [
+            0.6414647498168051,
+            0.6449313331395388,
+            0.6332007921300828
+          ],
+          "allocated_bytes": 481226560,
+          "memory_metric_bytes": 3376953324,
+          "choice": 2,
+          "alpha_mean": 0.33457881212234497
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.6305020418949425,
+          "min_s": 0.6263267085887492,
+          "max_s": 0.6481944159604609,
+          "times_s": [
+            0.6481944159604609,
+            0.6305020418949425,
+            0.6263267085887492
+          ],
+          "allocated_bytes": 481226560,
+          "memory_metric_bytes": 3376953324,
+          "choice": 2,
+          "alpha_mean": 0.5314208269119263
+        }
+      ],
+      "median_s": 0.6423778338357806
+    },
+    "fp32-mlx-selected": {
+      "engine": "mlx",
+      "precision": "fp32",
+      "mode": "selected",
+      "skip_unused_encoder": false,
+      "version": "0.32.2",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.5927695003338158,
+          "min_s": 0.5898709171451628,
+          "max_s": 0.5949209998361766,
+          "times_s": [
+            0.5927695003338158,
+            0.5898709171451628,
+            0.5949209998361766
+          ],
+          "allocated_bytes": 481226548,
+          "memory_metric_bytes": 3414751212,
+          "choice": null,
+          "alpha_mean": 0.4892745614051819,
+          "gt_iou": 0.9124894129184683
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.5794082088395953,
+          "min_s": 0.572981333360076,
+          "max_s": 0.5853919591754675,
+          "times_s": [
+            0.5794082088395953,
+            0.572981333360076,
+            0.5853919591754675
+          ],
+          "allocated_bytes": 481226548,
+          "memory_metric_bytes": 3414751212,
+          "choice": null,
+          "alpha_mean": 0.38145729899406433
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.578471792396158,
+          "min_s": 0.5754064577631652,
+          "max_s": 0.5860078339464962,
+          "times_s": [
+            0.5860078339464962,
+            0.578471792396158,
+            0.5754064577631652
+          ],
+          "allocated_bytes": 481226548,
+          "memory_metric_bytes": 3414751212,
+          "choice": null,
+          "alpha_mean": 0.13147656619548798,
+          "gt_iou": 0.9767690825393427
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.5796445840969682,
+          "min_s": 0.5774173340760171,
+          "max_s": 0.5805030418559909,
+          "times_s": [
+            0.5774173340760171,
+            0.5796445840969682,
+            0.5805030418559909
+          ],
+          "allocated_bytes": 481226548,
+          "memory_metric_bytes": 3414751212,
+          "choice": null,
+          "alpha_mean": 0.33457881212234497
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.5781149580143392,
+          "min_s": 0.5697232079692185,
+          "max_s": 0.5833398341201246,
+          "times_s": [
+            0.5833398341201246,
+            0.5781149580143392,
+            0.5697232079692185
+          ],
+          "allocated_bytes": 481226548,
+          "memory_metric_bytes": 3414751212,
+          "choice": null,
+          "alpha_mean": 0.5314208269119263
+        }
+      ],
+      "median_s": 0.5794082088395953
+    },
+    "fp16-mps-all": {
+      "engine": "mps",
+      "precision": "fp16",
+      "mode": "all",
+      "version": "2.10.0",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.9259359161369503,
+          "min_s": 0.9244450000114739,
+          "max_s": 0.927462125197053,
+          "times_s": [
+            0.9244450000114739,
+            0.927462125197053,
+            0.9259359161369503
+          ],
+          "allocated_bytes": 244835328,
+          "memory_metric_bytes": 4937924608,
+          "choice": 2,
+          "alpha_mean": 0.48931753635406494,
+          "gt_iou": 0.912558044503882
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.9255047920159996,
+          "min_s": 0.9224510001949966,
+          "max_s": 0.9263082910329103,
+          "times_s": [
+            0.9224510001949966,
+            0.9255047920159996,
+            0.9263082910329103
+          ],
+          "allocated_bytes": 244835328,
+          "memory_metric_bytes": 4937924608,
+          "choice": 0,
+          "alpha_mean": 0.381424218416214
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.9235324999317527,
+          "min_s": 0.9202312091365457,
+          "max_s": 0.9278544578701258,
+          "times_s": [
+            0.9278544578701258,
+            0.9202312091365457,
+            0.9235324999317527
+          ],
+          "allocated_bytes": 244835328,
+          "memory_metric_bytes": 4937924608,
+          "choice": 2,
+          "alpha_mean": 0.13147594034671783,
+          "gt_iou": 0.9767335636187159
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.9136126670055091,
+          "min_s": 0.9104169593192637,
+          "max_s": 0.9179945001378655,
+          "times_s": [
+            0.9136126670055091,
+            0.9104169593192637,
+            0.9179945001378655
+          ],
+          "allocated_bytes": 244835328,
+          "memory_metric_bytes": 4937924608,
+          "choice": 2,
+          "alpha_mean": 0.33459189534187317
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.9213561252690852,
+          "min_s": 0.9180813329294324,
+          "max_s": 0.9251429168507457,
+          "times_s": [
+            0.9213561252690852,
+            0.9251429168507457,
+            0.9180813329294324
+          ],
+          "allocated_bytes": 244835328,
+          "memory_metric_bytes": 4937924608,
+          "choice": 2,
+          "alpha_mean": 0.531430721282959
+        }
+      ],
+      "median_s": 0.9235324999317527
+    },
+    "fp16-mps-selected": {
+      "engine": "mps",
+      "precision": "fp16",
+      "mode": "selected",
+      "skip_unused_encoder": true,
+      "version": "2.10.0",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.9345536669716239,
+          "min_s": 0.9305332917720079,
+          "max_s": 0.9386751670390368,
+          "times_s": [
+            0.9305332917720079,
+            0.9386751670390368,
+            0.9345536669716239
+          ],
+          "allocated_bytes": 229082112,
+          "memory_metric_bytes": 4933713920,
+          "choice": 2,
+          "alpha_mean": 0.48931753635406494,
+          "gt_iou": 0.912558044503882
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.9349462920799851,
+          "min_s": 0.9315077499486506,
+          "max_s": 0.9372070408426225,
+          "times_s": [
+            0.9349462920799851,
+            0.9315077499486506,
+            0.9372070408426225
+          ],
+          "allocated_bytes": 229082112,
+          "memory_metric_bytes": 4933730304,
+          "choice": 0,
+          "alpha_mean": 0.381424218416214
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.9373083752579987,
+          "min_s": 0.9371545421890914,
+          "max_s": 0.9381793751381338,
+          "times_s": [
+            0.9381793751381338,
+            0.9373083752579987,
+            0.9371545421890914
+          ],
+          "allocated_bytes": 229082112,
+          "memory_metric_bytes": 4933730304,
+          "choice": 2,
+          "alpha_mean": 0.13147594034671783,
+          "gt_iou": 0.9767335636187159
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.936584749724716,
+          "min_s": 0.932498833630234,
+          "max_s": 0.9426595410332084,
+          "times_s": [
+            0.932498833630234,
+            0.9426595410332084,
+            0.936584749724716
+          ],
+          "allocated_bytes": 229082112,
+          "memory_metric_bytes": 4933730304,
+          "choice": 2,
+          "alpha_mean": 0.33459189534187317
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.8652143338695168,
+          "min_s": 0.8577973749488592,
+          "max_s": 0.8670481657609344,
+          "times_s": [
+            0.8670481657609344,
+            0.8652143338695168,
+            0.8577973749488592
+          ],
+          "allocated_bytes": 229082112,
+          "memory_metric_bytes": 4933730304,
+          "choice": 2,
+          "alpha_mean": 0.531430721282959
+        }
+      ],
+      "median_s": 0.9349462920799851
+    },
+    "fp16-mlx-all": {
+      "engine": "mlx",
+      "precision": "fp16",
+      "mode": "all",
+      "version": "0.32.2",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.4567344170063734,
+          "min_s": 0.45626650005578995,
+          "max_s": 0.45681900018826127,
+          "times_s": [
+            0.45626650005578995,
+            0.45681900018826127,
+            0.4567344170063734
+          ],
+          "allocated_bytes": 240646052,
+          "memory_metric_bytes": 1885383596,
+          "choice": 2,
+          "alpha_mean": 0.48936155438423157,
+          "gt_iou": 0.9125160887710129
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.45199720840901136,
+          "min_s": 0.4493264998309314,
+          "max_s": 0.4561499166302383,
+          "times_s": [
+            0.45199720840901136,
+            0.4493264998309314,
+            0.4561499166302383
+          ],
+          "allocated_bytes": 240646052,
+          "memory_metric_bytes": 1885383596,
+          "choice": 0,
+          "alpha_mean": 0.3814370036125183
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.4534164168871939,
+          "min_s": 0.4519783747382462,
+          "max_s": 0.4549426669254899,
+          "times_s": [
+            0.4519783747382462,
+            0.4534164168871939,
+            0.4549426669254899
+          ],
+          "allocated_bytes": 240646052,
+          "memory_metric_bytes": 1885383596,
+          "choice": 2,
+          "alpha_mean": 0.13147413730621338,
+          "gt_iou": 0.9767333975662849
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.4526120419614017,
+          "min_s": 0.4504709579050541,
+          "max_s": 0.45386216696351767,
+          "times_s": [
+            0.4504709579050541,
+            0.4526120419614017,
+            0.45386216696351767
+          ],
+          "allocated_bytes": 240646052,
+          "memory_metric_bytes": 1885383596,
+          "choice": 2,
+          "alpha_mean": 0.33459264039993286
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.45291508408263326,
+          "min_s": 0.4412036254070699,
+          "max_s": 0.45663454104214907,
+          "times_s": [
+            0.4412036254070699,
+            0.45291508408263326,
+            0.45663454104214907
+          ],
+          "allocated_bytes": 240646052,
+          "memory_metric_bytes": 1885383596,
+          "choice": 2,
+          "alpha_mean": 0.5314293503761292
+        }
+      ],
+      "median_s": 0.45291508408263326
+    },
+    "fp16-mlx-selected": {
+      "engine": "mlx",
+      "precision": "fp16",
+      "mode": "selected",
+      "version": "0.32.2",
+      "size": 1024,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "Stairs",
+          "median_s": 0.4055174579843879,
+          "min_s": 0.4037429168820381,
+          "max_s": 0.40946424985304475,
+          "times_s": [
+            0.4055174579843879,
+            0.40946424985304475,
+            0.4037429168820381
+          ],
+          "allocated_bytes": 240646046,
+          "memory_metric_bytes": 1707505212,
+          "choice": null,
+          "alpha_mean": 0.48936155438423157,
+          "gt_iou": 0.9125160887710129
+        },
+        {
+          "name": "Illustration",
+          "median_s": 0.4023672076873481,
+          "min_s": 0.400065042078495,
+          "max_s": 0.40647375024855137,
+          "times_s": [
+            0.4023672076873481,
+            0.40647375024855137,
+            0.400065042078495
+          ],
+          "allocated_bytes": 240646046,
+          "memory_metric_bytes": 1707505212,
+          "choice": null,
+          "alpha_mean": 0.3814370036125183
+        },
+        {
+          "name": "Tank",
+          "median_s": 0.40481466660276055,
+          "min_s": 0.40121350018307567,
+          "max_s": 0.406848959159106,
+          "times_s": [
+            0.40121350018307567,
+            0.406848959159106,
+            0.40481466660276055
+          ],
+          "allocated_bytes": 240646046,
+          "memory_metric_bytes": 1707505212,
+          "choice": null,
+          "alpha_mean": 0.13147413730621338,
+          "gt_iou": 0.9767333975662849
+        },
+        {
+          "name": "Fluffy dog",
+          "median_s": 0.40396891674026847,
+          "min_s": 0.4039251673966646,
+          "max_s": 0.4159394162707031,
+          "times_s": [
+            0.40396891674026847,
+            0.4159394162707031,
+            0.4039251673966646
+          ],
+          "allocated_bytes": 240646046,
+          "memory_metric_bytes": 1707505212,
+          "choice": null,
+          "alpha_mean": 0.33459264039993286
+        },
+        {
+          "name": "Astronaut portrait",
+          "median_s": 0.40631987480446696,
+          "min_s": 0.40105112502351403,
+          "max_s": 0.4086219579912722,
+          "times_s": [
+            0.40631987480446696,
+            0.4086219579912722,
+            0.40105112502351403
+          ],
+          "allocated_bytes": 240646046,
+          "memory_metric_bytes": 1707505212,
+          "choice": null,
+          "alpha_mean": 0.5314293503761292
+        }
+      ],
+      "median_s": 0.40481466660276055
+    }
+  },
+  "parity": {
+    "fp32": [
+      {
+        "name": "Stairs",
+        "iou": 1.0,
+        "mae": 3.8517077882715967e-07,
+        "edge_mae": 1.0374956218583975e-06,
+        "max_error": 3.7610530853271484e-05,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Illustration",
+        "iou": 1.0,
+        "mae": 6.935525931339726e-08,
+        "edge_mae": 2.510092144802911e-06,
+        "max_error": 5.2362680435180664e-05,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Tank",
+        "iou": 1.0,
+        "mae": 1.890717449271051e-08,
+        "edge_mae": 1.6115319567688857e-06,
+        "max_error": 3.1828880310058594e-05,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Fluffy dog",
+        "iou": 1.0,
+        "mae": 4.25786375046755e-08,
+        "edge_mae": 8.74325792210584e-07,
+        "max_error": 2.5331974029541016e-05,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Astronaut portrait",
+        "iou": 1.0,
+        "mae": 2.1546812334349852e-08,
+        "edge_mae": 8.876411357050529e-07,
+        "max_error": 2.6404857635498047e-05,
+        "mps_selected_max_error": 0.0
+      }
+    ],
+    "fp16": [
+      {
+        "name": "Stairs",
+        "iou": 0.9994809943219229,
+        "mae": 0.00028847678913734853,
+        "edge_mae": 0.0007910013664513826,
+        "max_error": 0.04931640625,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Illustration",
+        "iou": 0.9999449274419047,
+        "mae": 2.4169532480300404e-05,
+        "edge_mae": 0.0010382764739915729,
+        "max_error": 0.02294921875,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Tank",
+        "iou": 0.999927497879313,
+        "mae": 1.6157340724021196e-05,
+        "edge_mae": 0.0015359343960881233,
+        "max_error": 0.03466796875,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Fluffy dog",
+        "iou": 0.9999287881161608,
+        "mae": 2.386948835919611e-05,
+        "edge_mae": 0.0006111349212005734,
+        "max_error": 0.026611328125,
+        "mps_selected_max_error": 0.0
+      },
+      {
+        "name": "Astronaut portrait",
+        "iou": 0.9999892333421859,
+        "mae": 5.606784725387115e-06,
+        "edge_mae": 0.0007487830007448792,
+        "max_error": 0.0146484375,
+        "mps_selected_max_error": 0.0
+      }
+    ]
+  }
+}
