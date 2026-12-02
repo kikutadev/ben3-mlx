@@ -114,8 +114,25 @@ class Residual(nn.Module):
         self.conv2=nn.Conv2d(256,256,3,padding=1)
         self.bn1=nn.BatchNorm(256)
         self.bn2=nn.BatchNorm(256)
-    def __call__(self,x):
+        self.stripe_rows=0
+    def full(self,x):
         return x+self.bn2(self.conv2(nn.relu(self.bn1(self.conv1(nn.relu(x))))))
+    def __call__(self,x):
+        rows=self.stripe_rows
+        height=x.shape[1]
+        if not rows or height<=rows:
+            return self.full(x)
+        # The two 3x3 convolutions have a two-row receptive-field halo.
+        # Keep the full residual computation inside each stripe.
+        pieces=[]
+        for start in range(0,height,rows):
+            end=min(start+rows,height)
+            lo=max(0,start-2)
+            hi=min(height,end+2)
+            y=self.full(x[:,lo:hi])[:,start-lo:end-lo]
+            mx.eval(y)
+            pieces.append(y)
+        return mx.concatenate(pieces,axis=1)
 
 class Fusion(nn.Module):
     def __init__(self):

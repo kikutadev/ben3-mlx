@@ -19,3 +19,8 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Native export validated: 355 inference tensors; both native files reproduced baseline alpha bit-for-bit on the local illustration.
 - Source and weights published: https://github.com/kikutadev/ben3-mlx and https://huggingface.co/kikuta/BEN3-MLX. Native default checkpoint revision 06c94174e49bfec41a15298fcfc3ff79d2d185d1. Anonymous download, SHA-256 equality and inference verified for both precisions.
 - Selected-hypothesis optimization retained (bit-identical in tested FP16/FP32 and batch 2); experimental Metal resize rejected for higher single-image peak memory and FP16 numerical drift.
+
+## Frontier study
+- Implemented optional 64-row halo-striped decoder residual blocks; FP16/FP32 15-image parity and eight labeled DIS5K examples recorded. Default path remains unchanged.
+- Resolution sweep and 8/4-bit encoder quantization rejected as defaults because of quality loss; other algebraic/graph optimizations did not establish an overall win. Raw images and intermediate arrays are not kept.
+- Next: controlled repeat measurements with idle GPU; broader stratified DIS5K and actual alpha-matting benchmarks, MPS comparison, video temporal consistency; investigate fused kernels and selective mixed-precision only if they improve measured tradeoffs. Do not call the eight-image subset a full benchmark.

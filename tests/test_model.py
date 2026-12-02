@@ -37,3 +37,21 @@ def test_weights_and_batch():
     assert [im.size for im in result]==[im.size for im in images]
     assert all(im.mode=="RGBA" for im in result)
     assert model.predict_masks([])==[]
+
+def test_striped_residual():
+    from ben3_mlx.model import Residual
+    block=Residual()
+    block.eval()
+    x=mx.random.normal((2,19,17,256))
+    full=block(x)
+    block.stripe_rows=6
+    striped=block(x)
+    np.testing.assert_allclose(np.array(full),np.array(striped),atol=2e-5,rtol=2e-5)
+
+def test_low_memory_configuration():
+    from ben3_mlx.model import Residual
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists(): pytest.skip("local checkpoint required")
+    model=BEN3(weights,64,precision="fp16",low_memory=True)
+    assert all(m.stripe_rows==64 for _,m in model.model.named_modules() if isinstance(m,Residual))
+    assert model.inference(Image.new("RGB",(32,40))).mode=="RGBA"

@@ -93,3 +93,24 @@ Same M1 Max, MLX 0.32.5, 1024px local illustration, two warm-ups and median of f
 | FP16 / 2 | 0.692 | 0.635 | 3.403 | 2.732 |
 
 All three tested soft alpha arrays were bit-identical. Peak numbers include model weights; FP32 single-image peak did not improve. A custom Metal resize was tested but rejected due to higher single-image peak and FP16 drift. Native exported FP32/FP16 checkpoints reproduced the same alpha arrays bit-for-bit on the local illustration. Both published checkpoints were downloaded without authentication, verified by SHA-256 against local exports, and used successfully for 1024px inference.
+
+### Low-memory mode and resolution/quantization study
+
+Use `BEN3(precision="fp16", low_memory=True)` or add `--low-memory` to the CLI. This processes each decoder residual block in 64-row stripes with a two-row halo, without resizing the model input or quantizing weights. It is opt-in because changed convolution shapes may alter floating-point accumulation at some pixels.
+
+15 images, 1024px, three timed forward calls per image after a warm-up (median of image medians). The ground-truth metrics use only eight labeled DIS5K examples, not the full benchmark.
+
+| Mode | Median allocator peak (GB) | Worst allocator peak (GB) | Mean labeled IoU | Mean labeled MAE |
+|---|---:|---:|---:|---:|
+| FP32 | 3.398 | 3.398 | 0.966155 | 0.014016 |
+| FP32 low-memory | 2.569 | 2.569 | 0.966156 | 0.014016 |
+| FP16 | 1.699 | 1.699 | 0.966157 | 0.014006 |
+| FP16 low-memory | 1.285 | 1.553 | 0.966154 | 0.014005 |
+
+Minimum low-memory/reference mask IoU was 0.999735 (FP16) and 0.999998 (FP32) across the 15 images. Maximum soft-alpha difference was 0.0332 and 0.000034 respectively. FP16 ordinary/low-memory median latency was 0.295/0.314 seconds; other concurrent GPU jobs affected timings, so this is not a controlled speedup claim. Peak is the MLX allocator metric, not system RSS.
+
+Resolution sweep (same eight labeled examples, FP16; high resolutions use low-memory mode): mean IoU at 512/768/1024/1280/1536 was 0.93874/0.96206/0.96616/0.94068/0.92899. High resolution improved some examples but failed badly on one thin-object example, so 1024 remains the default. These eight samples are category-biased and cannot establish performance on all DIS5K.
+
+Encoder linear-only 8-bit and 4-bit weight quantization (group size 64) reduced resident parameter bytes from 232 MB to 153 MB and 110 MB, respectively, but minimum mask IoU against FP16 was 0.99050 and 0.94380 on five illustrations. Worst mean soft-alpha error on the reference's partially transparent band was 0.0640 and 0.6098; quantization is not shipped as a quality-preserving default. Batch-norm folding, moving pointwise projection before resize, explicit graph barriers and transpose-convolution pixel shuffle were investigated; no reliably superior quality/speed/memory tradeoff was established.
+
+For reproducibility, `tests/bench_quality.py` accepts an image/label manifest and saves row-level metrics. See [frontier measurements](benchmarks/frontier-20261203.json). The public test photograph was OpenCV 4.12.0 `samples/data/messi5.jpg`; the glass/hair crop was from StudioYebisu's `assets/krea2_anime_samples.png` at the pinned conversion revision (crop rectangle 24,68,564,879). DIS5K sample IDs and selection rule are in the report. The original and low-memory masks were compared at a common 1024 square grid; binary dataset labels do not measure true glass matting. The visual review of the glass/hair example found similar FP16/FP32 cutouts but remaining foreground foliage and baked-in background within the glass.

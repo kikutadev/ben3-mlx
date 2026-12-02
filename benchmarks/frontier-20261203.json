@@ -1,0 +1,2048 @@
+{
+  "hardware": "Apple M1 Max 32 GB",
+  "mlx": "0.32.5",
+  "checkpoint_revision": "06c94174e49bfec41a15298fcfc3ff79d2d185d1",
+  "notes": [
+    "DIS5K viewer rows 0 and 300 per DIS_TE1..4, fixed but category-biased; labels thresholded at 0.5 after nearest-neighbor resize to 1024 square.",
+    "Seven extra images (five local/public illustrations, public photograph and public glass illustration crop) used for reference parity only.",
+    "Other GPU jobs were present; latency across runs is not directly comparable, especially high-resolution and FP32 low-memory runs.",
+    "No dataset images or private image paths are included."
+  ],
+  "dataset": "nobg/DIS5K",
+  "dataset_revision": "3c632dedee16afc4f9c3285d12f7413f616cecfe",
+  "viewer_asset_revision": "4b9110c80efd9a38ce7f0a28dc818b8b2d228323",
+  "quality": {
+    "quality32": {
+      "precision": "fp32",
+      "size": 1024,
+      "low_memory": false,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.3911784579977393,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.004786821082234383,
+            "max_error": 0.9998907446861267,
+            "edge_mae": null,
+            "iou": 0.991973701555497
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.3926697918213904,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.005483994260430336,
+            "max_error": 0.999996542930603,
+            "edge_mae": null,
+            "iou": 0.9382232379294083
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.40605491679161787,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.006955194287002087,
+            "max_error": 0.9998372197151184,
+            "edge_mae": null,
+            "iou": 0.9722993913895268
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.396438708063215,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.009283141233026981,
+            "max_error": 0.9994214773178101,
+            "edge_mae": null,
+            "iou": 0.9801280728080694
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.3927003340795636,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.0055091045796871185,
+            "max_error": 0.9999381303787231,
+            "edge_mae": null,
+            "iou": 0.9893172935778878
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 0.40831633331254125,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.0033623925410211086,
+            "max_error": 0.999862015247345,
+            "edge_mae": null,
+            "iou": 0.9767690825393427
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 0.4474106249399483,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.01707391068339348,
+            "max_error": 0.9999313950538635,
+            "edge_mae": null,
+            "iou": 0.9680445967077698
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 0.4103792910464108,
+          "peak_bytes": 3398236140,
+          "ground_truth": {
+            "mae": 0.05966980382800102,
+            "max_error": 0.996923565864563,
+            "edge_mae": null,
+            "iou": 0.9124875555357435
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 0.43103512469679117,
+          "peak_bytes": 3398236140
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 0.39170279214158654,
+          "peak_bytes": 3398236140
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 0.41645833384245634,
+          "peak_bytes": 3398236140
+        },
+        {
+          "name": "Character still",
+          "median_s": 0.41238895803689957,
+          "peak_bytes": 3398236140
+        },
+        {
+          "name": "Santa",
+          "median_s": 0.4080944578163326,
+          "peak_bytes": 3398236140
+        },
+        {
+          "name": "Photograph",
+          "median_s": 0.4092487907037139,
+          "peak_bytes": 3398236140
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 0.41429175017401576,
+          "peak_bytes": 3398236140
+        }
+      ]
+    },
+    "quality16": {
+      "precision": "fp16",
+      "size": 1024,
+      "low_memory": false,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.29417454078793526,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 1.7820684661273845e-05,
+            "max_error": 0.031561195850372314,
+            "edge_mae": 0.0013098112540319562,
+            "iou": 0.9999767518710593
+          },
+          "ground_truth": {
+            "mae": 0.0047836704179644585,
+            "max_error": 0.9998911023139954,
+            "edge_mae": null,
+            "iou": 0.991957250338616
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.2936345827765763,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 3.988249591202475e-05,
+            "max_error": 0.060624122619628906,
+            "edge_mae": 0.0018794649513438344,
+            "iou": 0.9996478961796735
+          },
+          "ground_truth": {
+            "mae": 0.005473450757563114,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9382459280039662
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.2944045001640916,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 3.064257907681167e-05,
+            "max_error": 0.03770405054092407,
+            "edge_mae": 0.0014392298180609941,
+            "iou": 0.9999182111134739
+          },
+          "ground_truth": {
+            "mae": 0.0069562713615596294,
+            "max_error": 0.9998377561569214,
+            "edge_mae": null,
+            "iou": 0.9722913622276107
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.29347941605374217,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 7.425817602779716e-05,
+            "max_error": 0.0396418571472168,
+            "edge_mae": 0.0008944881847128272,
+            "iou": 0.9999344421967483
+          },
+          "ground_truth": {
+            "mae": 0.00927085429430008,
+            "max_error": 0.9994206428527832,
+            "edge_mae": null,
+            "iou": 0.9801371658119896
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.29426466627046466,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 4.648804315365851e-05,
+            "max_error": 0.0369778573513031,
+            "edge_mae": 0.0011234608246013522,
+            "iou": 0.9999566147076141
+          },
+          "ground_truth": {
+            "mae": 0.005494391545653343,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9893194283222474
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 0.294559083878994,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 2.7393563868827187e-05,
+            "max_error": 0.06739938259124756,
+            "edge_mae": 0.0018493745010346174,
+            "iou": 0.9998912499728125
+          },
+          "ground_truth": {
+            "mae": 0.0033606085926294327,
+            "max_error": 0.9998612403869629,
+            "edge_mae": null,
+            "iou": 0.9767333975662849
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 0.2950520827434957,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 8.257598528871313e-05,
+            "max_error": 0.041194528341293335,
+            "edge_mae": 0.0009712121682241559,
+            "iou": 0.9998700599957363
+          },
+          "ground_truth": {
+            "mae": 0.017065634950995445,
+            "max_error": 0.9999307990074158,
+            "edge_mae": null,
+            "iou": 0.9680561524136944
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 0.2942445408552885,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 0.00034529194817878306,
+            "max_error": 0.059409916400909424,
+            "edge_mae": 0.0008617034181952477,
+            "iou": 0.9994751815077977
+          },
+          "ground_truth": {
+            "mae": 0.059641480445861816,
+            "max_error": 0.9968643188476562,
+            "edge_mae": null,
+            "iou": 0.912516576217168
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 0.2947335410863161,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 4.928902490064502e-05,
+            "max_error": 0.039003729820251465,
+            "edge_mae": 0.0016971072182059288,
+            "iou": 0.9998973727422004
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 0.29470416717231274,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 0.00029496601200662553,
+            "max_error": 0.12023681402206421,
+            "edge_mae": 0.00601410586386919,
+            "iou": 0.9989961252310319
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 0.294961292296648,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 0.00011107973841717467,
+            "max_error": 0.03155934810638428,
+            "edge_mae": 0.002434865804389119,
+            "iou": 0.9998603857612407
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 0.295481082983315,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 1.9359096768312156e-05,
+            "max_error": 0.026672542095184326,
+            "edge_mae": 0.0010159602388739586,
+            "iou": 0.9999689794688399
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 0.29459512513130903,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 3.6777055356651545e-05,
+            "max_error": 0.03051435947418213,
+            "edge_mae": 0.0012741261161863804,
+            "iou": 0.9998842031366475
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 0.30020624957978725,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 2.15076252061408e-05,
+            "max_error": 0.037138283252716064,
+            "edge_mae": 0.0010864438954740763,
+            "iou": 0.9999078301370873
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 0.2944561247713864,
+          "peak_bytes": 1699247420,
+          "reference": {
+            "mae": 4.701194120571017e-05,
+            "max_error": 0.02708488702774048,
+            "edge_mae": 0.0009926357306540012,
+            "iou": 0.9999524847317605
+          }
+        }
+      ]
+    },
+    "fused16": {
+      "precision": "fp16",
+      "size": 1024,
+      "low_memory": true,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.3280646251514554,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 5.7932943491323385e-06,
+            "max_error": 0.021240234375,
+            "edge_mae": 0.000706182443536818,
+            "iou": 0.9999950182001753
+          },
+          "ground_truth": {
+            "mae": 0.0047842226922512054,
+            "max_error": 0.9998911023139954,
+            "edge_mae": null,
+            "iou": 0.9919621936389611
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.33645891631022096,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 9.097781912714709e-06,
+            "max_error": 0.02392578125,
+            "edge_mae": 0.0004830128455068916,
+            "iou": 0.9998868081146005
+          },
+          "ground_truth": {
+            "mae": 0.0054738461039960384,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9382807115131141
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.3144420417957008,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 1.0519492207095027e-05,
+            "max_error": 0.02294921875,
+            "edge_mae": 0.0006645343964919448,
+            "iou": 0.9999631937969279
+          },
+          "ground_truth": {
+            "mae": 0.006956954952329397,
+            "max_error": 0.9998377561569214,
+            "edge_mae": null,
+            "iou": 0.9722872363915196
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.3171227090060711,
+          "peak_bytes": 1553202734,
+          "reference": {
+            "mae": 1.6075375242508017e-05,
+            "max_error": 0.02294921875,
+            "edge_mae": 0.00043819501297548413,
+            "iou": 0.9999742444853931
+          },
+          "ground_truth": {
+            "mae": 0.009269852191209793,
+            "max_error": 0.9994206428527832,
+            "edge_mae": null,
+            "iou": 0.980134846471239
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.31498908437788486,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 1.4260619536798913e-05,
+            "max_error": 0.027587890625,
+            "edge_mae": 0.0008046086877584457,
+            "iou": 0.9999772743237045
+          },
+          "ground_truth": {
+            "mae": 0.005493516102433205,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9893214537235698
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 0.3080321247689426,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 9.782235792954452e-06,
+            "max_error": 0.021484375,
+            "edge_mae": 0.0010302170412614942,
+            "iou": 0.9999492470436403
+          },
+          "ground_truth": {
+            "mae": 0.0033610346727073193,
+            "max_error": 0.9998612403869629,
+            "edge_mae": null,
+            "iou": 0.9767260944659348
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 0.3069964158348739,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 3.3163240004796535e-05,
+            "max_error": 0.029296875,
+            "edge_mae": 0.0005232254043221474,
+            "iou": 0.9999411186641652
+          },
+          "ground_truth": {
+            "mae": 0.01706477254629135,
+            "max_error": 0.9999307990074158,
+            "edge_mae": null,
+            "iou": 0.9680307973897819
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 0.3081306251697242,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 0.00014692018157802522,
+            "max_error": 0.029296875,
+            "edge_mae": 0.00040648135473020375,
+            "iou": 0.9997346668422643
+          },
+          "ground_truth": {
+            "mae": 0.05963880568742752,
+            "max_error": 0.9969005584716797,
+            "edge_mae": null,
+            "iou": 0.9124888795612371
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 0.3144687907770276,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 8.987646651803516e-06,
+            "max_error": 0.01953125,
+            "edge_mae": 0.0003882958844769746,
+            "iou": 0.9999874834155256
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 0.30971499998122454,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 2.7301783120492473e-05,
+            "max_error": 0.01953125,
+            "edge_mae": 0.0005661522736772895,
+            "iou": 0.9999154829056351
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 0.3132756669074297,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 2.2478783648693934e-05,
+            "max_error": 0.0263671875,
+            "edge_mae": 0.0005563964368775487,
+            "iou": 0.9999479410692904
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 0.3069145418703556,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 7.336597718676785e-06,
+            "max_error": 0.0234375,
+            "edge_mae": 0.0008287260425277054,
+            "iou": 0.9999734108554614
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 0.34304174967110157,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 2.170140578527935e-05,
+            "max_error": 0.033203125,
+            "edge_mae": 0.0009993319399654865,
+            "iou": 0.9999131514096612
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 0.32153254095464945,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 7.515373908972833e-06,
+            "max_error": 0.01708984375,
+            "edge_mae": 0.0006584960501641035,
+            "iou": 0.9999569871330081
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 0.3462526253424585,
+          "peak_bytes": 1284732832,
+          "reference": {
+            "mae": 1.6581299860263243e-05,
+            "max_error": 0.0234375,
+            "edge_mae": 0.0006437941337935627,
+            "iou": 0.9999667391015122
+          }
+        }
+      ]
+    },
+    "fused32": {
+      "precision": "fp32",
+      "size": 1024,
+      "low_memory": true,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.5353470002301037,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 4.142763465608823e-09,
+            "max_error": 1.8149614334106445e-05,
+            "edge_mae": 5.0285473207623e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.00478682154789567,
+            "max_error": 0.9998907446861267,
+            "edge_mae": null,
+            "iou": 0.991973701555497
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.5505925831384957,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 7.181429673153161e-09,
+            "max_error": 1.1920928955078125e-05,
+            "edge_mae": 3.814975002569554e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.005483995657414198,
+            "max_error": 0.999996542930603,
+            "edge_mae": null,
+            "iou": 0.9382232379294083
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.7899695001542568,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 8.195928380416717e-09,
+            "max_error": 1.9431114196777344e-05,
+            "edge_mae": 5.191700438444968e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.006955194287002087,
+            "max_error": 0.9998372197151184,
+            "edge_mae": null,
+            "iou": 0.9722993913895268
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.7863117912784219,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 1.172402175342313e-08,
+            "max_error": 2.1755695343017578e-05,
+            "edge_mae": 3.184469221650943e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.009283142164349556,
+            "max_error": 0.9994214773178101,
+            "edge_mae": null,
+            "iou": 0.9801280728080694
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.711232041940093,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 1.036860197700662e-08,
+            "max_error": 1.96993350982666e-05,
+            "edge_mae": 5.849748845321301e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.005509105045348406,
+            "max_error": 0.9999381303787231,
+            "edge_mae": null,
+            "iou": 0.9893172935778878
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 0.784320583101362,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 7.463730078427488e-09,
+            "max_error": 1.4960765838623047e-05,
+            "edge_mae": 7.864908866395126e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.003362392308190465,
+            "max_error": 0.999862015247345,
+            "edge_mae": null,
+            "iou": 0.9767690825393427
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 0.8028893335722387,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 2.3468407661653146e-08,
+            "max_error": 1.8835067749023438e-05,
+            "edge_mae": 3.7002101294092427e-07,
+            "iou": 1.0
+          },
+          "ground_truth": {
+            "mae": 0.01707391068339348,
+            "max_error": 0.9999313950538635,
+            "edge_mae": null,
+            "iou": 0.9680445967077698
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 0.764551583211869,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 1.0422051133218702e-07,
+            "max_error": 2.1576881408691406e-05,
+            "edge_mae": 2.8814099550800165e-07,
+            "iou": 0.9999980627588638
+          },
+          "ground_truth": {
+            "mae": 0.059669800102710724,
+            "max_error": 0.996923565864563,
+            "edge_mae": null,
+            "iou": 0.9124894129184683
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 0.7743518748320639,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 6.570070709699394e-09,
+            "max_error": 2.0742416381835938e-05,
+            "edge_mae": 2.818011068939086e-07,
+            "iou": 1.0
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 0.7185714999213815,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 2.0567764380530207e-08,
+            "max_error": 1.537799835205078e-05,
+            "edge_mae": 4.258864407802321e-07,
+            "iou": 1.0
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 0.5182665423490107,
+          "peak_bytes": 2569417804,
+          "reference": {
+            "mae": 1.578913710886809e-08,
+            "max_error": 2.3603439331054688e-05,
+            "edge_mae": 3.8906131294424995e-07,
+            "iou": 1.0
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 0.7875781250186265,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 5.28292876111891e-09,
+            "max_error": 3.0249357223510742e-05,
+            "edge_mae": 5.962392606306821e-07,
+            "iou": 1.0
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 0.8125312090851367,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 1.4868298592318752e-08,
+            "max_error": 3.3855438232421875e-05,
+            "edge_mae": 6.822268119321961e-07,
+            "iou": 1.0
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 0.8333314578048885,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 5.257557944560176e-09,
+            "max_error": 1.4573335647583008e-05,
+            "edge_mae": 4.5834093498342554e-07,
+            "iou": 1.0
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 0.8088955408893526,
+          "peak_bytes": 2569383736,
+          "reference": {
+            "mae": 1.1092925689126787e-08,
+            "max_error": 2.5331974029541016e-05,
+            "edge_mae": 4.28650594130886e-07,
+            "iou": 1.0
+          }
+        }
+      ]
+    },
+    "size512": {
+      "precision": "fp16",
+      "size": 512,
+      "low_memory": false,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.2332320841960609,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.00787403155118227,
+            "max_error": 0.9977710247039795,
+            "edge_mae": 0.3782567083835602,
+            "iou": 0.9875994713606838
+          },
+          "ground_truth": {
+            "mae": 0.009845772758126259,
+            "max_error": 0.9998739957809448,
+            "edge_mae": null,
+            "iou": 0.9845729338574412
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.22212329180911183,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.00656956247985363,
+            "max_error": 0.9894356727600098,
+            "edge_mae": 0.25614604353904724,
+            "iou": 0.9224143190053806
+          },
+          "ground_truth": {
+            "mae": 0.010176589712500572,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.8845583437147773
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.21205362491309643,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.009295637719333172,
+            "max_error": 0.9917984008789062,
+            "edge_mae": 0.3167601525783539,
+            "iou": 0.9640323272200694
+          },
+          "ground_truth": {
+            "mae": 0.014146369881927967,
+            "max_error": 0.9999064803123474,
+            "edge_mae": null,
+            "iou": 0.9453009722676408
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.20246979175135493,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.016152024269104004,
+            "max_error": 0.9939255714416504,
+            "edge_mae": 0.23652587831020355,
+            "iou": 0.9671174314927294
+          },
+          "ground_truth": {
+            "mae": 0.019189978018403053,
+            "max_error": 0.998931884765625,
+            "edge_mae": null,
+            "iou": 0.9638835013999802
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.1674992498010397,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.007604116108268499,
+            "max_error": 0.9937858581542969,
+            "edge_mae": 0.2840024530887604,
+            "iou": 0.9867283564840902
+          },
+          "ground_truth": {
+            "mae": 0.010864146053791046,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9809845608964247
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 0.20539995795115829,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.005841324105858803,
+            "max_error": 0.9955158233642578,
+            "edge_mae": 0.315893292427063,
+            "iou": 0.9623030891615133
+          },
+          "ground_truth": {
+            "mae": 0.007248121313750744,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9545860251615097
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 0.2121100421063602,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.016065314412117004,
+            "max_error": 0.987432599067688,
+            "edge_mae": 0.21621213853359222,
+            "iou": 0.9691620932908426
+          },
+          "ground_truth": {
+            "mae": 0.02265612594783306,
+            "max_error": 0.9999784231185913,
+            "edge_mae": null,
+            "iou": 0.9586349678610068
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 0.24048883328214288,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.08787260949611664,
+            "max_error": 0.9936472177505493,
+            "edge_mae": 0.20440654456615448,
+            "iou": 0.8445049651360899
+          },
+          "ground_truth": {
+            "mae": 0.10759078711271286,
+            "max_error": 0.9993896484375,
+            "edge_mae": null,
+            "iou": 0.8374028092433167
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 0.21165299974381924,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.0062517812475562096,
+            "max_error": 0.9913511276245117,
+            "edge_mae": 0.16122162342071533,
+            "iou": 0.9865950805343988
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 0.23447404196485877,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.013887638226151466,
+            "max_error": 0.99563068151474,
+            "edge_mae": 0.22514751553535461,
+            "iou": 0.9607278118806046
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 0.22226362535730004,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.014659278094768524,
+            "max_error": 0.9934423565864563,
+            "edge_mae": 0.2898387014865875,
+            "iou": 0.9659679563716911
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 0.2444374579936266,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.0060517448000609875,
+            "max_error": 0.9905328750610352,
+            "edge_mae": 0.35382014513015747,
+            "iou": 0.9756649788842948
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 0.16261091688647866,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.010257802903652191,
+            "max_error": 0.9912033081054688,
+            "edge_mae": 0.30872640013694763,
+            "iou": 0.9660300653034395
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 0.18974775029346347,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.0040585934184491634,
+            "max_error": 0.97403883934021,
+            "edge_mae": 0.2748751938343048,
+            "iou": 0.9766264192845768
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 0.21512583317235112,
+          "peak_bytes": 1040768732,
+          "reference": {
+            "mae": 0.007824073545634747,
+            "max_error": 0.980226993560791,
+            "edge_mae": 0.23371633887290955,
+            "iou": 0.9887264166583772
+          }
+        }
+      ]
+    },
+    "size768": {
+      "precision": "fp16",
+      "size": 768,
+      "low_memory": false,
+      "repeat": 3,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.4409749167971313,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.004708893597126007,
+            "max_error": 0.9886951446533203,
+            "edge_mae": 0.3478049337863922,
+            "iou": 0.9919816212407647
+          },
+          "ground_truth": {
+            "mae": 0.005979121662676334,
+            "max_error": 0.9998267889022827,
+            "edge_mae": null,
+            "iou": 0.990582892446719
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.42790429200977087,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.0038013774901628494,
+            "max_error": 0.9769855737686157,
+            "edge_mae": 0.16332478821277618,
+            "iou": 0.9612055224502808
+          },
+          "ground_truth": {
+            "mae": 0.005144510418176651,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.9482454444390739
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.428251541685313,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.005439425352960825,
+            "max_error": 0.9926681518554688,
+            "edge_mae": 0.23191122710704803,
+            "iou": 0.9797176417255588
+          },
+          "ground_truth": {
+            "mae": 0.009210529737174511,
+            "max_error": 0.9994156360626221,
+            "edge_mae": null,
+            "iou": 0.965820890745275
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.37290904205292463,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.007780140731483698,
+            "max_error": 0.9711142182350159,
+            "edge_mae": 0.17247077822685242,
+            "iou": 0.9856329268718773
+          },
+          "ground_truth": {
+            "mae": 0.01385557372123003,
+            "max_error": 0.9991832375526428,
+            "edge_mae": null,
+            "iou": 0.9735618738780474
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.4051882498897612,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.003946179524064064,
+            "max_error": 0.9623031616210938,
+            "edge_mae": 0.1861124187707901,
+            "iou": 0.9934735196082466
+          },
+          "ground_truth": {
+            "mae": 0.007668769918382168,
+            "max_error": 0.9998816847801208,
+            "edge_mae": null,
+            "iou": 0.9867516792782781
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 0.37958241580054164,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.0031021912582218647,
+            "max_error": 0.9939973950386047,
+            "edge_mae": 0.24869316816329956,
+            "iou": 0.9803510535195089
+          },
+          "ground_truth": {
+            "mae": 0.004552692640572786,
+            "max_error": 0.9997918605804443,
+            "edge_mae": null,
+            "iou": 0.9713108337010519
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 0.3932613329961896,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.009909074753522873,
+            "max_error": 0.9719457626342773,
+            "edge_mae": 0.14861243963241577,
+            "iou": 0.9810956533315582
+          },
+          "ground_truth": {
+            "mae": 0.019308259710669518,
+            "max_error": 0.9999821782112122,
+            "edge_mae": null,
+            "iou": 0.9650717312523533
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 0.4343505408614874,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.0448504313826561,
+            "max_error": 0.9796478748321533,
+            "edge_mae": 0.11760728061199188,
+            "iou": 0.9228305804448269
+          },
+          "ground_truth": {
+            "mae": 0.0741184651851654,
+            "max_error": 0.9965759515762329,
+            "edge_mae": null,
+            "iou": 0.8951370337847206
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 0.4212587499059737,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.003579422365874052,
+            "max_error": 0.9722824096679688,
+            "edge_mae": 0.12565681338310242,
+            "iou": 0.9929297425996139
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 0.4442595839500427,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.008354783989489079,
+            "max_error": 0.985355019569397,
+            "edge_mae": 0.16126400232315063,
+            "iou": 0.9749324439091428
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 0.42290495801717043,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.009914573282003403,
+            "max_error": 0.991735577583313,
+            "edge_mae": 0.22363126277923584,
+            "iou": 0.9757163946121192
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 0.4178427499718964,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.0026387269608676434,
+            "max_error": 0.9864945411682129,
+            "edge_mae": 0.23972360789775848,
+            "iou": 0.9903745349829918
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 0.40560037503018975,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.005519116297364235,
+            "max_error": 0.9800338745117188,
+            "edge_mae": 0.2168722152709961,
+            "iou": 0.9816234915007302
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 0.39647800009697676,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.0022334845270961523,
+            "max_error": 0.9175936579704285,
+            "edge_mae": 0.18542256951332092,
+            "iou": 0.9872827702640706
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 0.43489841697737575,
+          "peak_bytes": 1441129974,
+          "reference": {
+            "mae": 0.004305597394704819,
+            "max_error": 0.9464882016181946,
+            "edge_mae": 0.15148159861564636,
+            "iou": 0.9939998546185476
+          }
+        }
+      ]
+    },
+    "size1280": {
+      "precision": "fp16",
+      "size": 1280,
+      "low_memory": true,
+      "repeat": 1,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 0.8146592499688268,
+          "peak_bytes": 1863514016,
+          "reference": {
+            "mae": 0.0016747444169595838,
+            "max_error": 0.940852165222168,
+            "edge_mae": 0.1875133216381073,
+            "iou": 0.9974517709942902
+          },
+          "ground_truth": {
+            "mae": 0.004458187613636255,
+            "max_error": 0.9998356699943542,
+            "edge_mae": null,
+            "iou": 0.9928643585420879
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 0.8347222921438515,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.01814354583621025,
+            "max_error": 0.991804838180542,
+            "edge_mae": 0.43625515699386597,
+            "iou": 0.7492539177124306
+          },
+          "ground_truth": {
+            "mae": 0.022279666736721992,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.7105002056965855
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 0.8223257907666266,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.00291327852755785,
+            "max_error": 0.9901618957519531,
+            "edge_mae": 0.1560274362564087,
+            "iou": 0.9890741011518903
+          },
+          "ground_truth": {
+            "mae": 0.006727457977831364,
+            "max_error": 0.9999512434005737,
+            "edge_mae": null,
+            "iou": 0.9747832369942196
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 0.8231188748031855,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.0049029081128537655,
+            "max_error": 0.9312028884887695,
+            "edge_mae": 0.13109895586967468,
+            "iou": 0.9894431549128054
+          },
+          "ground_truth": {
+            "mae": 0.008361831307411194,
+            "max_error": 0.9988592863082886,
+            "edge_mae": null,
+            "iou": 0.9839810455135093
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 0.8213659171015024,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.0020456169731914997,
+            "max_error": 0.8488616943359375,
+            "edge_mae": 0.11289023607969284,
+            "iou": 0.9962292624899237
+          },
+          "ground_truth": {
+            "mae": 0.00538233295083046,
+            "max_error": 0.9999454021453857,
+            "edge_mae": null,
+            "iou": 0.990639868425634
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 1.7123010833747685,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.0020789988338947296,
+            "max_error": 0.975445032119751,
+            "edge_mae": 0.19598127901554108,
+            "iou": 0.9851195608438237
+          },
+          "ground_truth": {
+            "mae": 0.0030324060935527086,
+            "max_error": 0.9999923706054688,
+            "edge_mae": null,
+            "iou": 0.9809693152523976
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 1.701782416086644,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.00794947799295187,
+            "max_error": 0.9540939331054688,
+            "edge_mae": 0.12181646376848221,
+            "iou": 0.9841505087503448
+          },
+          "ground_truth": {
+            "mae": 0.016274336725473404,
+            "max_error": 0.9995918273925781,
+            "edge_mae": null,
+            "iou": 0.971767139173717
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 1.6993017909117043,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.03599788248538971,
+            "max_error": 0.9657135009765625,
+            "edge_mae": 0.09645737707614899,
+            "iou": 0.9352513580906581
+          },
+          "ground_truth": {
+            "mae": 0.059207625687122345,
+            "max_error": 0.9971923828125,
+            "edge_mae": null,
+            "iou": 0.9199278010320466
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 1.715711624827236,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.007855340838432312,
+            "max_error": 0.946807861328125,
+            "edge_mae": 0.3332885801792145,
+            "iou": 0.9786894410851686
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 1.5509807923808694,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.00913629587739706,
+            "max_error": 0.9555718898773193,
+            "edge_mae": 0.18515127897262573,
+            "iou": 0.9699444325054493
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 1.7069901670329273,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.00506588164716959,
+            "max_error": 0.97479248046875,
+            "edge_mae": 0.11526788771152496,
+            "iou": 0.9899544794006964
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 1.5765953338705003,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.0018355699721723795,
+            "max_error": 0.9313689470291138,
+            "edge_mae": 0.18397748470306396,
+            "iou": 0.9927378647642789
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 1.6185551672242582,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.0042371200397610664,
+            "max_error": 0.96856689453125,
+            "edge_mae": 0.18187248706817627,
+            "iou": 0.9845366742727573
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 1.7237595422193408,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.00198598625138402,
+            "max_error": 0.9079779982566833,
+            "edge_mae": 0.17087899148464203,
+            "iou": 0.98775639812163
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 1.7343572499230504,
+          "peak_bytes": 1866790816,
+          "reference": {
+            "mae": 0.003725636750459671,
+            "max_error": 0.9487533569335938,
+            "edge_mae": 0.13736005127429962,
+            "iou": 0.9942415275969543
+          }
+        }
+      ]
+    },
+    "size1536": {
+      "precision": "fp16",
+      "size": 1536,
+      "low_memory": true,
+      "repeat": 1,
+      "rows": [
+        {
+          "name": "1#Accessories#1#Bag#26345192014_f722d1ef0b_o.jpg",
+          "median_s": 2.2096633752807975,
+          "peak_bytes": 2567452576,
+          "reference": {
+            "mae": 0.0017851484008133411,
+            "max_error": 0.957794189453125,
+            "edge_mae": 0.20242264866828918,
+            "iou": 0.9969857057160565
+          },
+          "ground_truth": {
+            "mae": 0.004058809485286474,
+            "max_error": 0.9998796582221985,
+            "edge_mae": null,
+            "iou": 0.9933160742153061
+          }
+        },
+        {
+          "name": "21#Tool#14#Sword#112401718_a87cae7466_o.jpg",
+          "median_s": 2.161206040997058,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.025496050715446472,
+            "max_error": 0.9953593015670776,
+            "edge_mae": 0.5228421092033386,
+            "iou": 0.646108682073704
+          },
+          "ground_truth": {
+            "mae": 0.029660288244485855,
+            "max_error": 1.0,
+            "edge_mae": null,
+            "iou": 0.6107116050458826
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#16633542420_cf2895b1fd_o.jpg",
+          "median_s": 2.1701104999519885,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.0034888088703155518,
+            "max_error": 0.9519996643066406,
+            "edge_mae": 0.16999800503253937,
+            "iou": 0.9865485231382449
+          },
+          "ground_truth": {
+            "mae": 0.007045074366033077,
+            "max_error": 0.9998031258583069,
+            "edge_mae": null,
+            "iou": 0.9742527184824684
+          }
+        },
+        {
+          "name": "22#Weapon#1#Cannon#46116356722_4f660a962d_o.jpg",
+          "median_s": 2.19991545798257,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.005451943725347519,
+            "max_error": 0.97967529296875,
+            "edge_mae": 0.14278753101825714,
+            "iou": 0.9879280559502912
+          },
+          "ground_truth": {
+            "mae": 0.007944600656628609,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9845933340600264
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#23874064818_0f48ebc912_o.jpg",
+          "median_s": 2.2470624996349216,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.0022498928010463715,
+            "max_error": 0.9462738037109375,
+            "edge_mae": 0.12387192994356155,
+            "iou": 0.995394620257077
+          },
+          "ground_truth": {
+            "mae": 0.004944689571857452,
+            "max_error": 0.99951171875,
+            "edge_mae": null,
+            "iou": 0.9911709094782643
+          }
+        },
+        {
+          "name": "22#Weapon#5#Tank#8895368742_de7c7d181a_o.jpg",
+          "median_s": 2.164380167145282,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.002396505791693926,
+            "max_error": 0.9798054695129395,
+            "edge_mae": 0.21982236206531525,
+            "iou": 0.9827976297360388
+          },
+          "ground_truth": {
+            "mae": 0.002966086845844984,
+            "max_error": 0.9997006058692932,
+            "edge_mae": null,
+            "iou": 0.9811946507322722
+          }
+        },
+        {
+          "name": "1#Accessories#1#Bag#15093797296_ea85bf2869_o.jpg",
+          "median_s": 2.2129446249455214,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.009022381156682968,
+            "max_error": 0.9475860595703125,
+            "edge_mae": 0.13400419056415558,
+            "iou": 0.9815702922674789
+          },
+          "ground_truth": {
+            "mae": 0.015865717083215714,
+            "max_error": 0.9993801116943359,
+            "edge_mae": null,
+            "iou": 0.9730189494819917
+          }
+        },
+        {
+          "name": "4#Architecture#14#Stair#29373551036_a8d8165097_o.jpg",
+          "median_s": 1.424217333085835,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.041586071252822876,
+            "max_error": 0.9774985313415527,
+            "edge_mae": 0.10905539244413376,
+            "iou": 0.9260153539064323
+          },
+          "ground_truth": {
+            "mae": 0.05675450712442398,
+            "max_error": 0.9974365234375,
+            "edge_mae": null,
+            "iou": 0.9236857379690945
+          }
+        },
+        {
+          "name": "Illustration A",
+          "median_s": 1.3712778752669692,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.023496348410844803,
+            "max_error": 0.9923324584960938,
+            "edge_mae": 0.6564562320709229,
+            "iou": 0.9402048154728523
+          }
+        },
+        {
+          "name": "Illustration B",
+          "median_s": 1.3192533333785832,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.01719341054558754,
+            "max_error": 0.9669051170349121,
+            "edge_mae": 0.31774264574050903,
+            "iou": 0.9411661695086297
+          }
+        },
+        {
+          "name": "Illustration C",
+          "median_s": 1.3308644159696996,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.00929837953299284,
+            "max_error": 0.9878768920898438,
+            "edge_mae": 0.1961035430431366,
+            "iou": 0.9798706719154369
+          }
+        },
+        {
+          "name": "Character still",
+          "median_s": 1.325733665842563,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.0020205779001116753,
+            "max_error": 0.921539306640625,
+            "edge_mae": 0.19811135530471802,
+            "iou": 0.9916811198933771
+          }
+        },
+        {
+          "name": "Santa",
+          "median_s": 1.3240322908386588,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.004671568050980568,
+            "max_error": 0.965667724609375,
+            "edge_mae": 0.1982525736093521,
+            "iou": 0.9827497895660583
+          }
+        },
+        {
+          "name": "Photograph",
+          "median_s": 1.6988015417009592,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.0021362907718867064,
+            "max_error": 0.9317026138305664,
+            "edge_mae": 0.18104983866214752,
+            "iou": 0.9865265262824187
+          }
+        },
+        {
+          "name": "Glass and hair",
+          "median_s": 2.06860045902431,
+          "peak_bytes": 2572171168,
+          "reference": {
+            "mae": 0.004842693451792002,
+            "max_error": 0.9458160400390625,
+            "edge_mae": 0.16695846617221832,
+            "iou": 0.9927092483570971
+          }
+        }
+      ]
+    }
+  },
+  "exploration_fp16": {
+    "base": [
+      {
+        "mode": "base",
+        "precision": "fp16",
+        "image": 0,
+        "median": 0.7204901250079274,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "mode": "base",
+        "precision": "fp16",
+        "image": 1,
+        "median": 0.7404827913269401,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "mode": "base",
+        "precision": "fp16",
+        "image": 2,
+        "median": 0.7377432081848383,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "mode": "base",
+        "precision": "fp16",
+        "image": 3,
+        "median": 0.7593486658297479,
+        "peak": 1699247420,
+        "params": 232212364
+      },
+      {
+        "mode": "base",
+        "precision": "fp16",
+        "image": 4,
+        "median": 0.5310387923382223,
+        "peak": 1699247420,
+        "params": 232212364
+      }
+    ],
+    "move": [
+      {
+        "mode": "move",
+        "precision": "fp16",
+        "image": 0,
+        "median": 0.6850734581239522,
+        "peak": 1795786348,
+        "params": 232212364,
+        "mae": 8.065901965892408e-06,
+        "edge_mae": 0.00034985231468454003,
+        "max": 0.022216796875,
+        "iou": 0.9999774703735412
+      },
+      {
+        "mode": "move",
+        "precision": "fp16",
+        "image": 1,
+        "median": 0.6994880833663046,
+        "peak": 1795786348,
+        "params": 232212364,
+        "mae": 2.5111603463301435e-05,
+        "edge_mae": 0.0005202429019846022,
+        "max": 0.022216796875,
+        "iou": 0.9999280046327453
+      },
+      {
+        "mode": "move",
+        "precision": "fp16",
+        "image": 2,
+        "median": 1.08010633289814,
+        "peak": 1795786348,
+        "params": 232212364,
+        "mae": 2.3872886231401935e-05,
+        "edge_mae": 0.0005919671384617686,
+        "max": 0.019287109375,
+        "iou": 0.9999503070315551
+      },
+      {
+        "mode": "move",
+        "precision": "fp16",
+        "image": 3,
+        "median": 0.6298221671022475,
+        "peak": 1795786348,
+        "params": 232212364,
+        "mae": 5.7929819377022795e-06,
+        "edge_mae": 0.0006536262226291001,
+        "max": 0.017578125,
+        "iou": 0.9999778424777428
+      },
+      {
+        "mode": "move",
+        "precision": "fp16",
+        "image": 4,
+        "median": 0.6611847910098732,
+        "peak": 1795786348,
+        "params": 232212364,
+        "mae": 1.729488212731667e-05,
+        "edge_mae": 0.0007939509232528508,
+        "max": 0.03076171875,
+        "iou": 0.99995657539055
+      }
+    ],
+    "fold": [
+      {
+        "mode": "fold",
+        "precision": "fp16",
+        "image": 0,
+        "median": 0.5210883747786283,
+        "peak": 1690825776,
+        "params": 232179596,
+        "mae": 1.3041832971794065e-05,
+        "edge_mae": 0.0005659446469508111,
+        "max": 0.021484375,
+        "iou": 0.9999749669563824
+      },
+      {
+        "mode": "fold",
+        "precision": "fp16",
+        "image": 1,
+        "median": 0.5359800830483437,
+        "peak": 1690825776,
+        "params": 232179596,
+        "mae": 3.913399632438086e-05,
+        "edge_mae": 0.0008108990732580423,
+        "max": 0.02880859375,
+        "iou": 0.9998810537386688
+      },
+      {
+        "mode": "fold",
+        "precision": "fp16",
+        "image": 2,
+        "median": 0.5390964578837156,
+        "peak": 1690825776,
+        "params": 232179596,
+        "mae": 3.4834130929084495e-05,
+        "edge_mae": 0.000863817345816642,
+        "max": 0.04638671875,
+        "iou": 0.9999408422641796
+      },
+      {
+        "mode": "fold",
+        "precision": "fp16",
+        "image": 3,
+        "median": 0.560260958969593,
+        "peak": 1690825776,
+        "params": 232179596,
+        "mae": 9.070678061107174e-06,
+        "edge_mae": 0.0010233321227133274,
+        "max": 0.024169921875,
+        "iou": 0.9999601166366803
+      },
+      {
+        "mode": "fold",
+        "precision": "fp16",
+        "image": 4,
+        "median": 0.5609065410681069,
+        "peak": 1690825776,
+        "params": 232179596,
+        "mae": 2.7046993636758998e-05,
+        "edge_mae": 0.0012427017791196704,
+        "max": 0.0439453125,
+        "iou": 0.9999312441195629
+      }
+    ],
+    "movefold": [
+      {
+        "mode": "movefold",
+        "precision": "fp16",
+        "image": 0,
+        "median": 0.5375001658685505,
+        "peak": 1789455932,
+        "params": 232179596,
+        "mae": 1.2451703696569894e-05,
+        "edge_mae": 0.0005394857143983245,
+        "max": 0.0205078125,
+        "iou": 0.9999774702043452
+      },
+      {
+        "mode": "movefold",
+        "precision": "fp16",
+        "image": 1,
+        "median": 0.3219768339768052,
+        "peak": 1789455932,
+        "params": 232179596,
+        "mae": 4.078669735463336e-05,
+        "edge_mae": 0.0008447584114037454,
+        "max": 0.0302734375,
+        "iou": 0.9998654029148094
+      },
+      {
+        "mode": "movefold",
+        "precision": "fp16",
+        "image": 2,
+        "median": 0.5325248748995364,
+        "peak": 1789455932,
+        "params": 232179596,
+        "mae": 3.190821735188365e-05,
+        "edge_mae": 0.0007894634618423879,
+        "max": 0.04150390625,
+        "iou": 0.9999574055230839
+      },
+      {
+        "mode": "movefold",
+        "precision": "fp16",
+        "image": 3,
+        "median": 0.5492996661923826,
+        "peak": 1789455932,
+        "params": 232179596,
+        "mae": 8.928791430662386e-06,
+        "edge_mae": 0.001004834659397602,
+        "max": 0.03271484375,
+        "iou": 0.999960116459937
+      },
+      {
+        "mode": "movefold",
+        "precision": "fp16",
+        "image": 4,
+        "median": 0.2839061659760773,
+        "peak": 1789455932,
+        "params": 232179596,
+        "mae": 2.6171901481575333e-05,
+        "edge_mae": 0.001201125094667077,
+        "max": 0.043212890625,
+        "iou": 0.9999240074834536
+      }
+    ],
+    "q8": [
+      {
+        "mode": "q8",
+        "precision": "fp16",
+        "image": 0,
+        "median": 0.3028452917933464,
+        "peak": 1621390652,
+        "params": 152586124,
+        "mae": 0.0004971519229002297,
+        "edge_mae": 0.021585550159215927,
+        "max": 0.3876953125,
+        "iou": 0.9988597377396802
+      },
+      {
+        "mode": "q8",
+        "precision": "fp16",
+        "image": 1,
+        "median": 0.31150466622784734,
+        "peak": 1621390652,
+        "params": 152586124,
+        "mae": 0.003079261863604188,
+        "edge_mae": 0.06403505057096481,
+        "max": 0.6383056640625,
+        "iou": 0.9905022666807236
+      },
+      {
+        "mode": "q8",
+        "precision": "fp16",
+        "image": 2,
+        "median": 0.3040605001151562,
+        "peak": 1621390652,
+        "params": 152586124,
+        "mae": 0.00065754255047068,
+        "edge_mae": 0.016449477523565292,
+        "max": 0.2119140625,
+        "iou": 0.9986582993767126
+      },
+      {
+        "mode": "q8",
+        "precision": "fp16",
+        "image": 3,
+        "median": 0.3073476660065353,
+        "peak": 1621390652,
+        "params": 152586124,
+        "mae": 3.787416790146381e-05,
+        "edge_mae": 0.004195197019726038,
+        "max": 0.072021484375,
+        "iou": 0.9998715006070489
+      },
+      {
+        "mode": "q8",
+        "precision": "fp16",
+        "image": 4,
+        "median": 0.30516537511721253,
+        "peak": 1621390652,
+        "params": 152586124,
+        "mae": 0.00011256013385718688,
+        "edge_mae": 0.005189334508031607,
+        "max": 0.109375,
+        "iou": 0.9995983964803612
+      }
+    ],
+    "q4": [
+      {
+        "mode": "q4",
+        "precision": "fp16",
+        "image": 0,
+        "median": 0.3054908332414925,
+        "peak": 1578923324,
+        "params": 110118796,
+        "mae": 0.021858081221580505,
+        "edge_mae": 0.6097632050514221,
+        "max": 0.9959545135498047,
+        "iou": 0.9438031218386892
+      },
+      {
+        "mode": "q4",
+        "precision": "fp16",
+        "image": 1,
+        "median": 0.30501941684633493,
+        "peak": 1578923324,
+        "params": 110118796,
+        "mae": 0.010162759572267532,
+        "edge_mae": 0.21002474427223206,
+        "max": 0.9671478271484375,
+        "iou": 0.9695569266645614
+      },
+      {
+        "mode": "q4",
+        "precision": "fp16",
+        "image": 2,
+        "median": 0.3056856249459088,
+        "peak": 1578923324,
+        "params": 110118796,
+        "mae": 0.00887229759246111,
+        "edge_mae": 0.22062961757183075,
+        "max": 0.9666900634765625,
+        "iou": 0.9747038293038722
+      },
+      {
+        "mode": "q4",
+        "precision": "fp16",
+        "image": 3,
+        "median": 0.30533108301460743,
+        "peak": 1578923324,
+        "params": 110118796,
+        "mae": 0.0009135663276538253,
+        "edge_mae": 0.10306338965892792,
+        "max": 0.79742431640625,
+        "iou": 0.9959218261744611
+      },
+      {
+        "mode": "q4",
+        "precision": "fp16",
+        "image": 4,
+        "median": 0.30600958364084363,
+        "peak": 1578923324,
+        "params": 110118796,
+        "mae": 0.0016716158716008067,
+        "edge_mae": 0.07537449151277542,
+        "max": 0.9288330078125,
+        "iou": 0.993984344887954
+      }
+    ]
+  }
+}
