@@ -36,3 +36,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Evaluate edge-aware full-resolution alpha refinement on actual soft-alpha ground truth (or explicitly labeled synthetic composites if unavailable); preserve default if quality is mixed.
 - Implemented optional stripe-local guided alpha refinement and verified 29 AIM-500 viewer images, including a separate 14-image holdout. 26 labels are viewer JPEGs; canonical lossless evaluation remains open. Combined 4K inference passed. True transparent interior prediction remains a model limitation.
 - Fused Metal RoPE retained as an experiment only (four bit-exact outputs, no reliable latency win). Next: controlled GPU timing and video temporal/streaming evaluation, lossless alpha benchmarks; investigate transparency-specific approaches without changing default BEN3 behavior.
+
+## Streaming video frontier
+- Add bounded iterator API and video CLI with sequential decode, inference and lossless alpha output; validate frame count, timing and decoded alpha, with no frame-list accumulation.
+- Compare batch sizes on identical frames, track allocator peak and process RSS. Evaluate optional motion-compensated temporal blending against independent frames on known-motion composites and real video; do not ship smoothing if it causes significant ghosting or quality loss.
