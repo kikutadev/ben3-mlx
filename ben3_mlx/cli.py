@@ -1,0 +1,36 @@
+"""Image background removal command-line interface."""
+import argparse
+from pathlib import Path
+from PIL import Image
+from . import BEN3
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("inputs",nargs="+",type=Path)
+    p.add_argument("-o","--output-dir",type=Path,required=True)
+    p.add_argument("--weights",type=Path)
+    p.add_argument("--size",type=int,default=1024)
+    p.add_argument("--precision",choices=("fp32","fp16"),default="fp32")
+    p.add_argument("--batch-size",type=int,default=1)
+    p.add_argument("--mask",action="store_true",help="also save grayscale alpha masks")
+    a=p.parse_args()
+    if a.batch_size<1: p.error("batch-size must be positive")
+    destinations=[a.output_dir/(f.stem+".png") for f in a.inputs]
+    if len(set(destinations))!=len(destinations): p.error("duplicate output filenames")
+    if any(out.resolve()==src.resolve() for out in destinations for src in a.inputs):
+        p.error("output would overwrite an input")
+    masks=[f.with_name(f.stem+".mask.png") for f in destinations] if a.mask else []
+    outputs=destinations+masks
+    if len(set(outputs))!=len(outputs) or any(f.exists() for f in outputs):
+        p.error("output already exists or filenames collide")
+    a.output_dir.mkdir(parents=True,exist_ok=True)
+    model=BEN3(a.weights,a.size,a.precision)
+    for start in range(0,len(a.inputs),a.batch_size):
+        batch=[]
+        for path in a.inputs[start:start+a.batch_size]:
+            with Image.open(path) as im: batch.append(im.copy())
+        for j,img in enumerate(model.inference(batch,a.batch_size),start):
+            img.save(destinations[j])
+            if a.mask: img.getchannel("A").save(masks[j])
+            print(destinations[j])
+if __name__=="__main__": main()

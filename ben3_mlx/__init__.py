@@ -1,0 +1,70 @@
+"""BEN3 background removal with MLX."""
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageOps
+import cv2
+import mlx.core as mx
+from .model import BEN3Model,resize
+
+REPO="StudioYebisu-ship-it/BEN3-safetensors-ComfyUI"
+REVISION="daa332318560b94800483f8670cbaf0c5dd1c4e9"
+
+def load_weights(model, path, dtype):
+    source=mx.load(str(path))
+    weights={}
+    for key,value in source.items():
+        if key.endswith(".num_batches_tracked"): continue
+        key=key.replace("encoder.encoder.layer.","encoder.layer.").replace("encoder.model.layer.","encoder.layer.").replace("encoder.layers.","encoder.layer.")
+        if value.ndim==4:
+            if key.startswith(("seg_head.resize_layers.0.","seg_head.resize_layers.1.","seg_head.mask_head.upsample_2x.0.")):
+                value=value.transpose(1,2,3,0)
+            else:
+                value=value.transpose(0,2,3,1)
+        if key in weights: raise ValueError(f"Duplicate key: {key}")
+        weights[key]=value.astype(dtype)
+    model.load_weights(list(weights.items()),strict=True)
+    model.eval()
+    mx.eval(model.parameters())
+    return model
+
+class BEN3:
+    def __init__(self,checkpoint=None,image_size=1024,precision="fp32"):
+        if image_size < 32 or image_size % 16:
+            raise ValueError("image_size must be a multiple of 16, at least 32")
+        if precision not in ("fp32","fp16"): raise ValueError("precision must be fp32 or fp16")
+        self.image_size=image_size
+        self.dtype=mx.float32 if precision=="fp32" else mx.float16
+        if checkpoint is None:
+            from huggingface_hub import hf_hub_download
+            checkpoint=hf_hub_download(REPO,"ben3.safetensors" if precision=="fp32" else "ben3_fp16.safetensors",revision=REVISION)
+        self.model=load_weights(BEN3Model(),Path(checkpoint),self.dtype)
+    def preprocess(self,images):
+        rgb=[cv2.resize(np.asarray(ImageOps.exif_transpose(im).convert("RGB")),(self.image_size,)*2,interpolation=cv2.INTER_LANCZOS4) for im in images]
+        x=mx.array(np.stack(rgb),dtype=mx.float32)/255
+        return ((x-mx.array([.485,.456,.406]))/mx.array([.229,.224,.225])).astype(self.dtype)
+    def forward(self,x):
+        masks,cls=self.model(x)
+        best=mx.argmax(cls,axis=-1)
+        return mx.sigmoid(mx.take_along_axis(masks,best[:,None,None,None],axis=-1))
+    def predict_masks(self,images,batch_size=1):
+        if batch_size < 1: raise ValueError("batch_size must be positive")
+        images=list(images)
+        result=[]
+        for start in range(0,len(images),batch_size):
+            batch=images[start:start+batch_size]
+            masks=self.forward(self.preprocess(batch))
+            mx.eval(masks)
+            for im,mask in zip(batch,masks):
+                w,h=ImageOps.exif_transpose(im).size
+                alpha=mx.round(mx.clip(resize(mask[None].astype(mx.float32),(h,w)),0,1)*255).astype(mx.uint8)
+                result.append(np.array(alpha[0,:,:,0]))
+        return result
+    def inference(self,images,batch_size=1):
+        single=isinstance(images,Image.Image)
+        items=[images] if single else list(images)
+        foregrounds=[]
+        for im,mask in zip(items,self.predict_masks(items,batch_size)):
+            rgba=ImageOps.exif_transpose(im).convert("RGBA")
+            rgba.putalpha(Image.fromarray(mask))
+            foregrounds.append(rgba)
+        return foregrounds[0] if single else foregrounds

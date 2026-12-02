@@ -1,0 +1,39 @@
+import numpy as np
+import mlx.core as mx
+import pytest
+from PIL import Image
+from ben3_mlx.model import resize, rope, rotate, BEN3Model
+from ben3_mlx import BEN3
+from pathlib import Path
+
+def test_resize():
+    x=mx.array([[[[0.],[2.]],[[4.],[6.]]]])
+    expected=np.array([[0,1,2],[2,3,4],[4,5,6]],dtype=np.float32)
+    np.testing.assert_allclose(np.array(resize(x,(3,3)))[0,:,:,0],expected,atol=1e-6)
+
+def test_rope_prefix():
+    x=mx.ones((1,12,9,64))
+    c,s=rope(2,2,mx.float32)
+    y=rotate(x,c,s)
+    assert y.shape==x.shape
+    np.testing.assert_array_equal(np.array(y[:,:,:5]),np.array(x[:,:,:5]))
+    np.testing.assert_allclose(np.array(c*c+s*s),1,atol=1e-6)
+
+def test_model():
+    model=BEN3Model()
+    model.eval()
+    a,b=model(mx.zeros((1,32,48,3)))
+    mx.eval(a,b)
+    assert a.shape==(1,32,48,3)
+    assert b.shape==(1,3)
+    assert bool(mx.all(mx.isfinite(a)).item())
+
+def test_weights_and_batch():
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists(): pytest.skip("local checkpoint required")
+    model=BEN3(weights,64)
+    images=[Image.new("RGB",(23,41),"red"),Image.new("RGB",(37,19),"blue")]
+    result=model.inference(images,batch_size=2)
+    assert [im.size for im in result]==[im.size for im in images]
+    assert all(im.mode=="RGBA" for im in result)
+    assert model.predict_masks([])==[]
