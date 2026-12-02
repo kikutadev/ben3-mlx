@@ -154,3 +154,28 @@ Flip ensemble improved binary IoU in 13/16 images, but slightly increased mean a
 Selective 8-bit affine group-64 quantization of encoder MLP, down-projection or first three blocks saved 49, 24 or 20 MB of weights, respectively, but showed boundary errors (worst per-pixel alpha differences 0.296, 0.102, 0.122). Not shipped. Packed QKV and graph compilation did not demonstrate a reliable speed/memory win; retained the original implementation.
 
 See [measurements](benchmarks/selective-precision-20261203.json). Reproduce the expanded subset with `python tools/fetch_dis_subset.py research/dis --offsets 73 147 219 421` and `python tests/bench_quality.py research/dis/manifest.json --precision fp16`, optionally adding `--low-memory` or `--flip-ensemble`.
+
+### Optional full-resolution alpha boundary refinement
+
+```python
+model = BEN3(precision="fp16", low_memory=True, refine_edges=True)
+```
+
+CLI: `--refine-edges`. This applies a luminance-guided local linear filter to uncertain alpha boundaries at the source image resolution, before the existing 8-bit PNG conversion. It uses CPU OpenCV, adds no model weights or second forward, and processes 256-row stripes with a two-radius halo to bound intermediate memory. The default output remains unchanged. It can be combined with `--flip-ensemble`.
+
+AIM-500 subset study (15 development and 14 separately selected holdout images, 1024px FP16 inference; metrics at original resolution):
+
+| Metric (29-image mean) | Ordinary | Refined |
+|---|---:|---:|
+| Alpha MAE | 0.017525 | 0.016845 |
+| Alpha MSE | 0.008474 | 0.007629 |
+| MAE on partially transparent label pixels | 0.191081 | 0.163223 |
+| Binary IoU | 0.957635 | 0.961375 |
+
+Partial-alpha MAE improved on all 29 images; overall MAE improved on 25/29. Median CPU refinement time was 21.7 ms. The holdout partial-alpha MAE was 0.197837 before and 0.167667 after. The dataset viewer served 26 JPEG-reencoded labels and three PNG labels; these are exploratory subset measurements, not the canonical lossless AIM-500 benchmark. Refinement cannot recover missing objects or correct large interior transparency errors (e.g., a plastic bag incorrectly predicted as opaque). Visual compositing confirmed this limitation.
+
+A 3840x2160 resized photograph with all three optional switches (low-memory, flip ensemble and refinement) completed in 2.22 s with a 1.270 GB MLX allocator peak. This is a single end-to-end sample, not a controlled GPU throughput benchmark or total process RSS measurement.
+
+Fused custom Metal RoPE produced bit-identical alpha on four FP16 images, but alternating trials under concurrent GPU load did not establish a reliable speed benefit. The stock implementation remains in use.
+
+Reproduce the alpha evaluation with `tools/fetch_aim_subset.py` (see offsets in [measurements](benchmarks/alpha-refinement-20261203.json)) followed by `python tests/bench_alpha.py research/aim/manifest.json --report research/aim-result.json`. Dataset images are not bundled.

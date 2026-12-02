@@ -92,3 +92,32 @@ def test_flip_ensemble():
     expected=(a.astype(mx.float32)+b.astype(mx.float32))*0.5
     model.flip_ensemble=True
     np.testing.assert_array_equal(np.array(expected),np.array(model.forward(x)))
+
+def test_refine_alpha_stripe_boundaries():
+    import cv2
+    from ben3_mlx.refine import refine_alpha
+    rng=np.random.default_rng(13)
+    rgb=rng.integers(0,256,(530,173,3),dtype=np.uint8)
+    alpha=rng.random((530,173),dtype=np.float32)
+    alpha[:20]=0
+    alpha[-20:]=1
+    I=cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY).astype(np.float32)/255
+    r=2
+    def box(x):return cv2.boxFilter(x,-1,(5,5),normalize=True,borderType=cv2.BORDER_REFLECT)
+    mi,mp=box(I),box(alpha)
+    a=(box(I*alpha)-mi*mp)/(np.maximum(box(I*I)-mi*mi,0)+.001)
+    q=np.clip(box(a)*I+box(mp-a*mi),0,1)
+    band=cv2.dilate(((alpha>.02)&(alpha<.98)).astype(np.uint8),None,iterations=r).astype(bool)
+    expected=np.where(band,q,alpha)
+    np.testing.assert_allclose(refine_alpha(rgb,alpha),expected,atol=2e-6)
+    for value in (0,1):
+        flat=np.full_like(alpha,value)
+        np.testing.assert_array_equal(refine_alpha(rgb,flat),flat)
+
+def test_refine_edges_inference():
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists(): pytest.skip("local checkpoint required")
+    model=BEN3(weights,64,precision="fp16",refine_edges=True)
+    im=Image.new("RGB",(41,37),"red")
+    out=model.inference(im)
+    assert out.size==im.size and out.mode=="RGBA"

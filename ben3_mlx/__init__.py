@@ -5,6 +5,7 @@ from PIL import Image, ImageOps
 import cv2
 import mlx.core as mx
 from .model import BEN3Model,Residual,resize
+from .refine import refine_alpha
 
 REPO="kikuta/BEN3-MLX"
 REVISION="06c94174e49bfec41a15298fcfc3ff79d2d185d1"
@@ -34,7 +35,7 @@ def load_weights(model, path, dtype, *, prune=False):
     return model
 
 class BEN3:
-    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False):
+    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False):
         if image_size < 32 or image_size % 16:
             raise ValueError("image_size must be a multiple of 16, at least 32")
         if precision not in ("fp32","fp16"): raise ValueError("precision must be fp32 or fp16")
@@ -46,19 +47,20 @@ class BEN3:
         self.model=load_weights(BEN3Model(),Path(checkpoint),self.dtype,prune=True)
         self.low_memory=bool(low_memory)
         self.flip_ensemble=bool(flip_ensemble)
+        self.refine_edges=bool(refine_edges)
         if self.low_memory:
             self.model.seg_head.chunked_pool=True
             for _, module in self.model.named_modules():
                 if isinstance(module,Residual):
                     module.stripe_rows=64
     @classmethod
-    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False):
+    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False):
         """Load a native BEN3 MLX model repository from Hugging Face."""
         if precision not in ("fp32","fp16"):
             raise ValueError("precision must be fp32 or fp16")
         from huggingface_hub import hf_hub_download
         checkpoint=hf_hub_download(repo_id,f"model.{precision}.safetensors",revision=revision)
-        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble)
+        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges)
     def preprocess(self,images):
         rgb=[cv2.resize(np.asarray(ImageOps.exif_transpose(im).convert("RGB")),(self.image_size,)*2,interpolation=cv2.INTER_LANCZOS4) for im in images]
         x=mx.array(np.stack(rgb),dtype=mx.float32)/255
@@ -81,9 +83,15 @@ class BEN3:
             masks=self.forward(self.preprocess(batch))
             mx.eval(masks)
             for im,mask in zip(batch,masks):
-                w,h=ImageOps.exif_transpose(im).size
-                alpha=mx.round(mx.clip(resize(mask[None].astype(mx.float32),(h,w)),0,1)*255).astype(mx.uint8)
-                result.append(np.array(alpha[0,:,:,0]))
+                oriented=ImageOps.exif_transpose(im)
+                w,h=oriented.size
+                alpha=mx.clip(resize(mask[None].astype(mx.float32),(h,w)),0,1)
+                if self.refine_edges:
+                    refined=refine_alpha(np.asarray(oriented.convert("RGB")),
+                                         np.array(alpha[0,:,:,0]))
+                    result.append(np.rint(refined*255).astype(np.uint8))
+                else:
+                    result.append(np.array(mx.round(alpha[0,:,:,0]*255).astype(mx.uint8)))
         return result
     def inference(self,images,batch_size=1):
         single=isinstance(images,Image.Image)

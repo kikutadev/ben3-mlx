@@ -34,3 +34,5 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Next frontier: fused rotary attention and alpha refinement
 - Benchmark fused rotary embedding against the original with matched per-image timing and exact/near-exact alpha tests; only ship if a reliable win.
 - Evaluate edge-aware full-resolution alpha refinement on actual soft-alpha ground truth (or explicitly labeled synthetic composites if unavailable); preserve default if quality is mixed.
+- Implemented optional stripe-local guided alpha refinement and verified 29 AIM-500 viewer images, including a separate 14-image holdout. 26 labels are viewer JPEGs; canonical lossless evaluation remains open. Combined 4K inference passed. True transparent interior prediction remains a model limitation.
+- Fused Metal RoPE retained as an experiment only (four bit-exact outputs, no reliable latency win). Next: controlled GPU timing and video temporal/streaming evaluation, lossless alpha benchmarks; investigate transparency-specific approaches without changing default BEN3 behavior.
