@@ -8,3 +8,8 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Native encoder/decoder, image and bounded batch API, CLI, tests and initial FP32/FP16 parity implemented. Fixed FP16 pooling overflow. See README for measured results.
 - The separately released FP16 checkpoint matched the FP32 cast exactly (371/371); automatic download, native-only inference, CLI and visual compositing passed in a clean environment.
 - Next: test broader images (photos, hair, translucent objects, line art) and video frame consistency; MPS comparison, repeated benchmark, release review. Publish only after these gates and source/weight license review.
+
+## Performance and quality frontier
+- Establish repeated same-environment baseline, with peak allocator memory, single-image latency and batch throughput (not CPU-only speedup).
+- Evaluate exact architectural optimizations: evaluate only chosen hypothesis; move linear projection before resize; fuse inference batch norm; avoid large interpolation intermediates. Retain only changes validated for numerical and visual parity.
+- Compare FP32, FP16 and lower resolution/quantization separately; do not trade away boundary quality by default. Compare to MPS where supported.
