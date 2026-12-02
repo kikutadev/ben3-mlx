@@ -30,3 +30,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Use a broader, fixed labeled subset and actual photographs/illustrations; report worst-case boundary errors, not only global IoU.
 - Completed selective 8-bit and packed QKV screening, encoder/decoder/head profiling, inference-only pruning, bounded FP32 pooling and 16 additional labeled DIS5K tests. Quantization/packed QKV not shipped. Optional horizontal flip ensemble improves average binary IoU on this subset at ~2x latency, not a proven alpha-matting improvement.
 - Remaining: broader standardized alpha-matting evaluation, video streaming/temporal quality, and controlled profiler-driven kernel experiments. Do not claim hardware limits reached.
+
+## Next frontier: fused rotary attention and alpha refinement
+- Benchmark fused rotary embedding against the original with matched per-image timing and exact/near-exact alpha tests; only ship if a reliable win.
+- Evaluate edge-aware full-resolution alpha refinement on actual soft-alpha ground truth (or explicitly labeled synthetic composites if unavailable); preserve default if quality is mixed.
