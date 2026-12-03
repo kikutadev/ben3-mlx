@@ -53,3 +53,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Evaluate halo-striped execution of the complete selected mask head (including transposed convolution), at unchanged model resolution. Compare peak memory, synchronized latency and soft alpha against unstriped inference; retain only useful schedules.
 - Check rectangular grids, mixed mask choices, FP32 and FP16, and real image/video cases. Keep the standard path unless equivalent within the established numerical tolerances.
 - Selected mask head striped with a three-row halo and 256-row tiles in low-memory mode. Six real images per FP16/FP32/rectangular mode plus 12-frame batch 1/2 streaming comparisons passed. Batch 2 peak reduced ~20.5%; no reliable speed win. Encoder chunking and forced attention rejected. Remaining: substantial latency gains require a different kernel/architecture or explicitly approximate temporal reuse; full lossless matting and natural video quality remain unverified.
+
+## Temporal reuse and exact inference frontier
+- Compare motion-compensated keyframe reuse to per-frame inference on moving natural/illustrated clips and known-alpha synthetic motion, measuring skipped forwards, full-resolution soft alpha error and worst failures. Keep approximation opt-in and reject unsafe defaults.
+- Test fixed-grid encoder rotary caching and patch projection as exact optimizations. Release process-local GPU allocations between experiments; avoid interrupting unrelated work.
