@@ -8,7 +8,6 @@ import mlx.core as mx
 from .model import BEN3Model,Residual,resize
 from .refine import refine_alpha
 from .decontaminate import decontaminate_rgb
-from .subject import constrain_alpha
 
 REPO="kikuta/BEN3-MLX"
 REVISION="06c94174e49bfec41a15298fcfc3ff79d2d185d1"
