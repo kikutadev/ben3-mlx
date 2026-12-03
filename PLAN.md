@@ -80,3 +80,6 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Evaluate actual alpha quality against lossless labeled inputs, alongside upstream numerical parity. Include fine hair, transparent materials, natural images, illustrations and motion. Generated Muse clips are useful for qualitative/video tests, not ground-truth alpha or a reason to add models.
 - Preserve the original BEN3 default behavior. Report lower resolution, approximate reuse and optional postprocessing separately from native model speedups. No new features solely to increase the count of experiments.
 - Finish when further plausible native optimizations fail measured acceptance gates or their costs are quantified; report residual bottlenecks and the limitations of the evidence, rather than declaring a theoretical limit reached. Release only reviewed, reproducible improvements.
+
+## Pointwise projection frontier (2026-12-04)
+- Compare native 1x1 convolutions with explicit NHWC matrix multiplication on identical real inputs and weights, in alternating synchronized trials. Check FP16/FP32 alpha parity, peak allocator memory and latency; retain only if reproducibly beneficial. Use existing Muse footage for this exact-inference experiment; new image/video generation is reserved for qualitative cases not covered by existing inputs, via ego/Muse respectively.
