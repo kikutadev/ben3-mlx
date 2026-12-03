@@ -107,6 +107,20 @@ class Encoder(nn.Module):
                 features.append(x[:,5:].reshape(x.shape[0],h,w,768))
         return features
 
+class Pointwise(nn.Conv2d):
+    """Stride-one NHWC 1x1 projection with the original weight layout."""
+    def __init__(self, in_channels, out_channels):
+        super().__init__(in_channels, out_channels, 1)
+        self.use_gemm = True
+
+    def __call__(self, x):
+        # Rectangular grids showed higher peak allocation in paired tests.
+        if not self.use_gemm or x.shape[1] != x.shape[2]:
+            return super().__call__(x)
+        y = x @ self.weight[:, 0, 0, :].T
+        return y + self.bias
+
+
 class Residual(nn.Module):
     def __init__(self):
         super().__init__()
@@ -137,7 +151,7 @@ class Residual(nn.Module):
 class Fusion(nn.Module):
     def __init__(self):
         super().__init__()
-        self.out_conv=nn.Conv2d(256,256,1)
+        self.out_conv=Pointwise(256,256)
         self.resConfUnit1=Residual()
         self.resConfUnit2=Residual()
     def __call__(self,x,skip=None,size=None):
@@ -160,7 +174,7 @@ class MaskHead(nn.Module):
         self.upsample_2x=[nn.ConvTranspose2d(128,64,4,stride=2,padding=1),nn.ReLU(),
                           nn.Conv2d(64,64,3,padding=1),nn.ReLU()]
         self.stripe_rows=0
-        self.mask_heads=[[nn.Conv2d(64,32,3,padding=1),nn.ReLU(),nn.Conv2d(32,1,1)] for _ in range(3)]
+        self.mask_heads=[[nn.Conv2d(64,32,3,padding=1),nn.ReLU(),Pointwise(32,1)] for _ in range(3)]
     def features(self,x,size):
         x=self.output_conv1(x)
         for layer in self.upsample_2x: x=layer(x)
@@ -225,7 +239,7 @@ class MaskHead(nn.Module):
 class Decoder(nn.Module):
     def __init__(self):
         super().__init__()
-        self.projects=[nn.Conv2d(768,c,1) for c in (256,512,1024,1024)]
+        self.projects=[Pointwise(768,c) for c in (256,512,1024,1024)]
         self.resize_layers=[nn.ConvTranspose2d(256,256,4,stride=4),
                             nn.ConvTranspose2d(512,512,2,stride=2),
                             nn.Identity(),nn.Conv2d(1024,1024,3,stride=2,padding=1)]

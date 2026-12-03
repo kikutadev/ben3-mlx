@@ -49,11 +49,12 @@ def test_striped_residual():
     np.testing.assert_allclose(np.array(full),np.array(striped),atol=2e-5,rtol=2e-5)
 
 def test_low_memory_configuration():
-    from ben3_mlx.model import Residual
+    from ben3_mlx.model import Pointwise, Residual
     weights=Path("weights/ben3.safetensors")
     if not weights.exists(): pytest.skip("local checkpoint required")
     model=BEN3(weights,64,precision="fp16",low_memory=True)
     assert all(m.stripe_rows==64 for _,m in model.model.named_modules() if isinstance(m,Residual))
+    assert all(not m.use_gemm for _,m in model.model.named_modules() if isinstance(m,Pointwise))
     assert model.inference(Image.new("RGB",(32,40))).mode=="RGBA"
 
 def test_prune_unused_preserves_both_paths():
@@ -210,3 +211,19 @@ def test_hypothesis_forward_striped():
     y=model.forward(x)
     assert y.shape==(1,128,128,1) and np.isfinite(np.array(y)).all()
     assert model.inference(Image.new("RGB",(43,51),"blue")).size==(43,51)
+
+
+@pytest.mark.parametrize("dtype", [mx.float16, mx.float32])
+@pytest.mark.parametrize("channels", [(768,256), (256,256), (32,1)])
+@pytest.mark.parametrize("spatial", [(13,13), (13,19)])
+def test_pointwise_projection(dtype, channels, spatial):
+    import mlx.nn as nn
+    from ben3_mlx.model import Pointwise
+    layer = Pointwise(*channels)
+    layer.set_dtype(dtype)
+    x = mx.random.normal((2, *spatial, channels[0])).astype(dtype)
+    expected = nn.Conv2d.__call__(layer, x)
+    actual = layer(x)
+    np.testing.assert_allclose(np.array(actual), np.array(expected),
+                               atol=2e-3 if dtype == mx.float16 else 2e-5,
+                               rtol=2e-3 if dtype == mx.float16 else 2e-5)

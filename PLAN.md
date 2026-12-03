@@ -83,3 +83,5 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 
 ## Pointwise projection frontier (2026-12-04)
 - Compare native 1x1 convolutions with explicit NHWC matrix multiplication on identical real inputs and weights, in alternating synchronized trials. Check FP16/FP32 alpha parity, peak allocator memory and latency; retain only if reproducibly beneficial. Use existing Muse footage for this exact-inference experiment; new image/video generation is reserved for qualitative cases not covered by existing inputs, via ego/Muse respectively.
+- Implemented the square-grid pointwise GEMM path; normal FP16/FP32 peak reduced 5.7% with thresholded IoU 1.0 across tested Muse frames and an upstream example sheet. Rectangular and low-memory paths retain convolution due to memory regression/no benefit. The small latency difference is not a general speedup claim. See benchmark JSON and README.
+- Next: controlled encoder/decoder/head stage profiling and a matched MPS rerun, then canonical lossless alpha labels and challenging qualitative ego/Muse cases. Do not infer a hardware ceiling or natural matting quality from the pointwise experiment.

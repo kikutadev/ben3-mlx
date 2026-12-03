@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageOps
 import cv2
 import mlx.core as mx
-from .model import BEN3Model,Residual,resize
+from .model import BEN3Model,Pointwise,Residual,resize
 from .refine import refine_alpha
 from .decontaminate import decontaminate_rgb
 
@@ -83,6 +83,8 @@ class BEN3:
             for _, module in self.model.named_modules():
                 if isinstance(module,Residual):
                     module.stripe_rows=64
+                elif isinstance(module,Pointwise):
+                    module.use_gemm=False
     @classmethod
     def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False,hypothesis_ensemble=False):
         """Load a native BEN3 MLX model repository from Hugging Face."""

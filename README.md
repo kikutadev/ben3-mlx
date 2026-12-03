@@ -281,3 +281,16 @@ On 16 additional AIM-500 viewer samples (production API, 1024 FP16 low-memory), 
 A new Muse-generated cat video (1280x720, 24 fps, 240 frames) was evaluated at every frame, plus 48 consecutive frames of the earlier generated garden video. Mean motion-aligned edge alpha difference with consensus + refinement + temporal stabilization decreased from 0.06080 to 0.05675 on the cat and 0.05179 to 0.04642 on the garden clip. Consensus alone slightly increased motion difference on the cat. Neither video has ground-truth alpha. On the cat, the lowest classifier/consensus IoU was 0.97376; furniture was sometimes incorrectly included. Testing all three heads at 1024 and 1536 on three occluded frames did not solve subject isolation consistently. This is a semantic foreground-selection limitation, not simply an edge-resolution limitation. Six-frame FFV1 export with consensus, refinement, temporal blending and RGB correction passed.
 
 See [measurements](benchmarks/hypothesis-ensemble-20261203.json), `tests/bench_hypotheses.py` and `tests/bench_hypothesis_video.py`. Recreate the holdout with `python tools/fetch_aim_subset.py research/aim --offsets 12 35 79 103 152 188 233 267 303 348 397 441 467 477 498 54`, then run `python tests/bench_hypotheses.py research/aim/manifest.json --report research/hypotheses.json`.
+
+### Pointwise projection dispatch (2026-12-04)
+
+The normal square-grid path now evaluates stride-one 1x1 convolutions as NHWC matrix multiplications, preserving the checkpoint layout. Rectangular grids and low-memory mode keep the original convolution path: unrestricted GEMM increased rectangular peak allocation by about 101 MB, and low-memory mode showed no peak-memory benefit.
+
+M1 Max, 1024px, batch 1, two warm-up forwards (one per path), alternating synchronized pairs on two retained Muse clips (frame at 3 s):
+
+| Precision | Previous peak GB | GEMM peak GB | Peak reduction | Paired median latency range (previous / GEMM) |
+|---|---:|---:|---:|---:|
+| FP16 | 1.691 | 1.594 | 5.7% | 303.5–303.6 / 301.4–301.6 ms |
+| FP32 | 3.382 | 3.188 | 5.7% | 396.4–396.5 / 391.0–393.8 ms |
+
+Additional frames at 7 s and the upstream example sheet preserved thresholded mask IoU of 1.0 in all tested comparisons; maximum soft-alpha difference was 0.0004883 (FP16) or 0.00000012 (FP32). Rectangular fallback reproduced the previous masks exactly on the two clips. These are upstream-output agreement tests, not independent alpha accuracy. The latency benefit is small and workload-dependent; this is primarily a memory optimization. See [paired measurements](benchmarks/pointwise-20261204.json) and `tests/bench_pointwise.py`. Earlier experimental dispatch rows include rejected modes; production uses square grids outside low-memory mode only. Native published weights are unchanged.
