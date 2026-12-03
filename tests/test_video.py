@@ -68,3 +68,43 @@ def test_temporal_reset_and_shape():
     np.testing.assert_array_equal(smoother.update(rgb,alpha),alpha)
     small=np.zeros((10,12),np.float32)
     np.testing.assert_array_equal(smoother.update(np.zeros((10,12,3),np.uint8),small),small)
+
+def test_keyframe_reuse_exact_and_cut():
+    from ben3_mlx.keyframe import KeyframeAlpha
+    state=KeyframeAlpha()
+    rgb=np.zeros((48,64,3),np.uint8)
+    alpha=np.zeros((48,64),np.uint8);alpha[:,16:48]=255
+    calls=[]
+    def infer():
+        calls.append(1)
+        return alpha.copy()
+    np.testing.assert_array_equal(state.update(rgb,infer),alpha)
+    np.testing.assert_array_equal(state.update(rgb,infer),alpha)
+    assert len(calls)==1 and state.exact_frames==1
+    state.update(255-rgb,infer)
+    assert len(calls)==2
+    state.update(np.zeros((32,64,3),np.uint8),lambda:alpha[:32].copy())
+    assert state.full_frames==3
+
+def test_keyframe_reuse_bounded_age(monkeypatch):
+    from ben3_mlx.keyframe import KeyframeAlpha
+    state=KeyframeAlpha()
+    alpha=np.zeros((48,64),np.uint8)
+    monkeypatch.setattr(state,"propagate",lambda _:alpha.copy())
+    for i in range(9):
+        state.update(np.full((48,64,3),i,np.uint8),lambda:alpha.copy())
+    assert state.full_frames==3 and state.reused_frames==6
+
+def test_keyframe_reuse_small_occlusion():
+    import cv2
+    from ben3_mlx.keyframe import KeyframeAlpha
+    state=KeyframeAlpha()
+    rng=np.random.default_rng(22)
+    rgb=cv2.GaussianBlur(rng.integers(30,180,(384,512,3),dtype=np.uint8),(7,7),0)
+    alpha=np.zeros((384,512),np.uint8)
+    alpha[90:290,160:350]=255
+    state.update(rgb,lambda:alpha)
+    for x,y,n in [(30,30,20),(100,100,10),(250,180,40)]:
+        changed=rgb.copy()
+        changed[y:y+n,x:x+n]=255
+        assert state.propagate(state.thumbnail(changed)) is None

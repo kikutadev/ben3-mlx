@@ -229,3 +229,25 @@ Paired 1024px tests on six AIM-500 viewer images reduced FP16 peak allocator usa
 On 12 frames of a local illustration, batch 2 peak fell from 2.306 to 1.833 GB, with almost unchanged throughput (1.427 vs 1.419 fps during this loaded run). Mean alpha difference after 8-bit conversion was 7.44e-7. Batch 1 peak fell from 1.268 to 1.229 GB. Encoder query/MLP chunking, eager decoder scheduling and forced fused attention did not establish a better memory/latency tradeoff; original paths retained.
 
 See [measurements](benchmarks/mask-head-20261203.json) and `tests/bench_mask_head.py`. Recreate the six inputs using `python tools/fetch_aim_subset.py research/aim --offsets 47 115 217 278 387 489`, then run `python tests/bench_mask_head.py research/aim/manifest.json --report research/head.json`.
+
+### Optional keyframe mask reuse (video only)
+
+```sh
+ben3-mlx-video input.mp4 -o foreground.mkv --low-memory --keyframe-reuse
+```
+
+This is an approximate, opt-in acceleration for low-motion clips, not Transformer feature caching. It retains one fully inferred keyframe's RGB and uint8 alpha, uses bidirectional optical flow and strict photometric, boundary, foreground-area and local-change gates, and warps its alpha at source resolution. At most three approximate frames are emitted before a new full inference. Identical RGB frames may reuse the keyframe exactly. It never propagates from an already propagated mask. Only batch size 1 is supported. Tiny objects, illumination changes, occlusion, or semantic changes may escape the heuristic; for maximum fidelity leave the option off.
+
+Final production tests, same frames and native source dimensions, FP16 low-memory, decode and mask conversion included, video encoding excluded:
+
+| Clip | Frames / reused | Baseline seconds | Reuse seconds | Worst IoU vs full inference |
+|---|---:|---:|---:|---:|
+| Low-motion illustration | 16 / 12 | 28.78 | 7.98 | 0.996347 |
+| Real pedestrian motion | 12 / 0 | 21.68 | 20.22 | 1.000000 |
+| Character animation | 12 / 1 | 22.22 | 20.37 | 0.998494 |
+
+A separate earlier illustration run took 13.67 vs 4.67 seconds. GPU contention varied significantly; exact speedups are workload-dependent. The robust result is the 75% reduction in model forwards on the low-motion clip, not a universal acceleration. Worst per-frame mean alpha error was 0.001064 (illustration); worst mean error on the baseline's partial-alpha band was 0.05569. Real motion rejected all reuse and did not change masks. Peak MLX allocator use remained approximately 1.22 GB; additional CPU history is not included. Three synthetic localized occlusion patterns and abrupt luminance change were rejected. A four-frame FFV1 integration with refinement and temporal blending passed. No natural-video alpha ground truth was evaluated.
+
+Fixed-grid RoPE caching and non-overlapping patch convolution rewritten as a matrix multiply produced bit-identical results on three FP16 images, but did not establish a reliable speed or memory win. Not adopted.
+
+See [measurements](benchmarks/keyframe-reuse-20261203.json) and `tests/bench_keyframes.py`.

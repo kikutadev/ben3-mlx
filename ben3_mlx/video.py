@@ -10,11 +10,12 @@ import tempfile
 import cv2
 import numpy as np
 from .temporal import TemporalAlpha
+from .keyframe import iter_keyframes
 from PIL import Image
 from . import BEN3
 
 
-def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False):
+def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,keyframe_reuse=False):
     """Process a constant-rate video; write a silent, lossless RGBA MOV or MKV.
 
     Frame timestamps are represented by the nominal source frame rate.
@@ -31,6 +32,8 @@ def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False):
         raise FileExistsError(output)
     if batch_size<1 or (limit is not None and limit<1):
         raise ValueError("batch_size and limit must be positive")
+    if keyframe_reuse and batch_size!=1:
+        raise ValueError("keyframe reuse requires batch_size=1")
     ffmpeg=shutil.which("ffmpeg")
     if not ffmpeg:
         raise RuntimeError("ffmpeg is required for video output")
@@ -67,7 +70,8 @@ def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False):
             stdin=subprocess.PIPE)
         count=0
         smoother=TemporalAlpha() if temporal else None
-        for rgba in model.iter_inference(frames(),batch_size):
+        stream=iter_keyframes(model,frames()) if keyframe_reuse else model.iter_inference(frames(),batch_size)
+        for rgba in stream:
             if rgba.mode!="RGBA" or rgba.size!=(w,h):
                 raise ValueError("Inference returned an invalid RGBA frame")
             if smoother:
@@ -109,12 +113,14 @@ def main():
     p.add_argument("--low-memory",action="store_true")
     p.add_argument("--refine-edges",action="store_true")
     p.add_argument("--flip-ensemble",action="store_true")
+    p.add_argument("--keyframe-reuse",action="store_true",help="approximate low-motion video acceleration; may change masks")
     p.add_argument("--temporal",action="store_true",help="optional motion-compensated alpha stabilization")
     a=p.parse_args()
     if a.batch_size<1:p.error("batch-size must be positive")
+    if a.keyframe_reuse and a.batch_size!=1:p.error("keyframe reuse requires batch-size 1")
     model=BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,
                refine_edges=a.refine_edges,flip_ensemble=a.flip_ensemble,aspect=a.aspect)
-    count=segment_video(model,a.input,a.output,batch_size=a.batch_size,temporal=a.temporal)
+    count=segment_video(model,a.input,a.output,batch_size=a.batch_size,temporal=a.temporal,keyframe_reuse=a.keyframe_reuse)
     print(f"{count} frames -> {a.output}")
 
 
