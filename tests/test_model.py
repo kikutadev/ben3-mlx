@@ -121,3 +121,30 @@ def test_refine_edges_inference():
     im=Image.new("RGB",(41,37),"red")
     out=model.inference(im)
     assert out.size==im.size and out.mode=="RGBA"
+
+def test_aspect_shapes_and_mixed_batch():
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists(): pytest.skip("local checkpoint required")
+    model=BEN3(weights,128,precision="fp16",aspect=True)
+    assert model.input_shape((300,100))==(96,128)
+    assert model.input_shape((100,300))==(128,96)
+    assert model.input_shape((100,100))==(128,128)
+    images=[Image.new("RGB",s) for s in [(60,20),(20,60),(30,30),(90,30),(60,20)]]
+    result=model.inference(images,batch_size=3)
+    assert [im.size for im in result]==[im.size for im in images]
+    assert all(im.mode=="RGBA" for im in result)
+    with pytest.raises(ValueError):
+        model.preprocess(images)
+    with pytest.raises(ValueError):
+        BEN3(weights,80,aspect=True)
+
+def test_aspect_exif_orientation():
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists():pytest.skip("local checkpoint required")
+    model=BEN3(weights,128,precision="fp16",aspect=True)
+    im=Image.new("RGB",(60,20),"red")
+    im.getexif()[274]=6
+    other=Image.new("RGB",(20,60),"blue")
+    assert model.preprocess([im,other]).shape==(2,128,96,3)
+    result=model.inference([im,other],batch_size=2)
+    assert [x.size for x in result]==[(20,60),(20,60)]

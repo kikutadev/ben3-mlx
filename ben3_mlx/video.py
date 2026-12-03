@@ -105,6 +105,7 @@ def main():
     p.add_argument("--size",type=int,default=1024)
     p.add_argument("--precision",choices=("fp16","fp32"),default="fp16")
     p.add_argument("--batch-size",type=int,default=1)
+    p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%); may reduce accuracy")
     p.add_argument("--low-memory",action="store_true")
     p.add_argument("--refine-edges",action="store_true")
     p.add_argument("--flip-ensemble",action="store_true")
@@ -112,7 +113,7 @@ def main():
     a=p.parse_args()
     if a.batch_size<1:p.error("batch-size must be positive")
     model=BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,
-               refine_edges=a.refine_edges,flip_ensemble=a.flip_ensemble)
+               refine_edges=a.refine_edges,flip_ensemble=a.flip_ensemble,aspect=a.aspect)
     count=segment_video(model,a.input,a.output,batch_size=a.batch_size,temporal=a.temporal)
     print(f"{count} frames -> {a.output}")
 

@@ -1,6 +1,6 @@
 """BEN3 background removal with MLX."""
 from pathlib import Path
-from itertools import islice
+from itertools import islice,groupby
 import numpy as np
 from PIL import Image, ImageOps
 import cv2
@@ -36,11 +36,14 @@ def load_weights(model, path, dtype, *, prune=False):
     return model
 
 class BEN3:
-    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False):
+    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False):
         if image_size < 32 or image_size % 16:
             raise ValueError("image_size must be a multiple of 16, at least 32")
         if precision not in ("fp32","fp16"): raise ValueError("precision must be fp32 or fp16")
+        if aspect and image_size % 32:
+            raise ValueError("aspect mode requires image_size divisible by 32")
         self.image_size=image_size
+        self.aspect=bool(aspect)
         self.dtype=mx.float32 if precision=="fp32" else mx.float16
         if checkpoint is None:
             from huggingface_hub import hf_hub_download
@@ -55,15 +58,41 @@ class BEN3:
                 if isinstance(module,Residual):
                     module.stripe_rows=64
     @classmethod
-    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False):
+    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False):
         """Load a native BEN3 MLX model repository from Hugging Face."""
         if precision not in ("fp32","fp16"):
             raise ValueError("precision must be fp32 or fp16")
         from huggingface_hub import hf_hub_download
         checkpoint=hf_hub_download(repo_id,f"model.{precision}.safetensors",revision=revision)
-        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges)
+        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges,aspect=aspect)
+    def input_shape(self, size):
+        """Return (height, width) of the model grid for an oriented image."""
+        w,h=size
+        if not self.aspect:
+            return self.image_size,self.image_size
+        scale=self.image_size/max(w,h)
+        # Cap distortion reduction to a conservative 75% short-side floor.
+        floor=max(32,((self.image_size*3+127)//128)*32)
+        return max(floor,round(h*scale/32)*32),max(floor,round(w*scale/32)*32)
+
+    @staticmethod
+    def _oriented_size(im):
+        w,h=im.size
+        return (h,w) if im.getexif().get(274) in (5,6,7,8) else (w,h)
+
     def preprocess(self,images):
-        rgb=[cv2.resize(np.asarray(ImageOps.exif_transpose(im).convert("RGB")),(self.image_size,)*2,interpolation=cv2.INTER_LANCZOS4) for im in images]
+        rgb=[]
+        grid=None
+        for im in images:
+            im=ImageOps.exif_transpose(im).convert("RGB")
+            shape=self.input_shape(im.size)
+            if grid is not None and shape!=grid:
+                raise ValueError("preprocess requires a common model grid; use iter_inference for mixed shapes")
+            grid=shape
+            h,w=shape
+            rgb.append(cv2.resize(np.asarray(im),(w,h),interpolation=cv2.INTER_LANCZOS4))
+        if not rgb:
+            raise ValueError("preprocess requires a nonempty batch")
         x=mx.array(np.stack(rgb),dtype=mx.float32)/255
         return ((x-mx.array([.485,.456,.406]))/mx.array([.229,.224,.225])).astype(self.dtype)
     def forward(self,x):
@@ -83,20 +112,28 @@ class BEN3:
             batch=list(islice(source,batch_size))
             if not batch:
                 return
-            masks=self.forward(self.preprocess(batch))
-            mx.eval(masks)
-            for im,mask in zip(batch,masks):
-                oriented=ImageOps.exif_transpose(im)
-                w,h=oriented.size
-                alpha=mx.clip(resize(mask[None].astype(mx.float32),(h,w)),0,1)
-                if self.refine_edges:
-                    refined=refine_alpha(np.asarray(oriented.convert("RGB")),
-                                         np.array(alpha[0,:,:,0]))
-                    output=np.rint(refined*255).astype(np.uint8)
-                else:
-                    output=np.array(mx.round(alpha[0,:,:,0]*255).astype(mx.uint8))
-                yield oriented,output
-            del masks,batch
+            if self.aspect:
+                # Group only consecutive equal grids to preserve stream order
+                # and the existing bound on decoded frames.
+                groups=(list(g) for _,g in groupby(batch,key=lambda im:self.input_shape(self._oriented_size(im))))
+            else:
+                groups=(batch,)
+            for group in groups:
+                masks=self.forward(self.preprocess(group))
+                mx.eval(masks)
+                for im,mask in zip(group,masks):
+                    oriented=ImageOps.exif_transpose(im)
+                    w,h=oriented.size
+                    alpha=mx.clip(resize(mask[None].astype(mx.float32),(h,w)),0,1)
+                    if self.refine_edges:
+                        refined=refine_alpha(np.asarray(oriented.convert("RGB")),
+                                             np.array(alpha[0,:,:,0]))
+                        output=np.rint(refined*255).astype(np.uint8)
+                    else:
+                        output=np.array(mx.round(alpha[0,:,:,0]*255).astype(mx.uint8))
+                    yield oriented,output
+                del masks
+            del batch
 
     def iter_inference(self,images,batch_size=1):
         """Yield original-resolution RGBA images without retaining previous frames."""

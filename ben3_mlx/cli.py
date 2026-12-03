@@ -17,6 +17,7 @@ def main():
     p.add_argument("--batch-size",type=int,default=1)
     p.add_argument("--refine-edges",action="store_true",help="refine alpha boundaries at original image resolution")
     p.add_argument("--flip-ensemble",action="store_true",help="average original and horizontally reflected predictions (two forwards)")
+    p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%); may reduce accuracy")
     p.add_argument("--low-memory",action="store_true",help="reduce decoder activation memory; small floating-point differences are possible")
     p.add_argument("--mask",action="store_true",help="also save grayscale alpha masks")
     a=p.parse_args()
@@ -30,7 +31,7 @@ def main():
     if len(set(outputs))!=len(outputs) or any(f.exists() for f in outputs):
         p.error("output already exists or filenames collide")
     a.output_dir.mkdir(parents=True,exist_ok=True)
-    model=BEN3.from_pretrained(a.repo_id,revision=a.revision,image_size=a.size,precision=a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges) if a.repo_id else BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges)
+    model=BEN3.from_pretrained(a.repo_id,revision=a.revision,image_size=a.size,precision=a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges,aspect=a.aspect) if a.repo_id else BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges,aspect=a.aspect)
     for start in range(0,len(a.inputs),a.batch_size):
         batch=[]
         for path in a.inputs[start:start+a.batch_size]:
