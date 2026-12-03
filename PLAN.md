@@ -67,3 +67,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Next: restore Studio Muse generation through its own project workflow, then compare full native-rate clips with complex backgrounds, transparency and occlusion. Seek true foreground/alpha labels and controlled GPU profiling before claiming further general quality or speed gains.
 
 - Recovered a newly generated 10-second Muse garden-dance video via direct worker and the actual preview Save dialog, without editing Studio. The earlier two Studio takes remain failed. Source and recipe are retained under research/generated-muse-20261203 (ignored by Git). Evaluated 24 spread frames plus 16 consecutive native-rate frames, five color-review frames and eight-frame FFV1 export. No reuse accepted; foliage occlusion and translucent garment interior remain quality limitations. Studio automation compatibility still needs separate repair.
+
+## Multi-hypothesis quality and full-rate video frontier
+- Measure all three native BEN3 hypotheses from the same encoder/decoder forward on labeled alpha examples; quantify classifier selection errors, oracle upper bound, averaging and confidence-gated alternatives. Avoid changing selection without held-out evidence.
+- Evaluate consecutive generated Muse frames rather than sparse samples, compare temporal stabilization against known-motion alpha and inspect failure cases. Reuse retained generated source where useful; attempt a complementary new clip through the existing generation workflow. Keep model allocations bounded and release between runs.
