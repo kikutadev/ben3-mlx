@@ -48,3 +48,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Check rectangular encoder grids as a separate optional quality/speed tradeoff, not an equivalent replacement for square preprocessing.
 - Rectangular inference with conservative 75% short-side floor implemented and tested on 16 development and 8 holdout images, plus paired video runs. Square remains default because rectangular inference reduces quality slightly. Two algebraic convolution fusions rejected for lack of reliable speed benefit.
 - Remaining: controlled attention/decoder bandwidth optimization, approximate temporal reuse separately from exact inference, broader lossless matting benchmark. Real-time 30 fps not established.
+
+## Bounded high-resolution mask head
+- Evaluate halo-striped execution of the complete selected mask head (including transposed convolution), at unchanged model resolution. Compare peak memory, synchronized latency and soft alpha against unstriped inference; retain only useful schedules.
+- Check rectangular grids, mixed mask choices, FP32 and FP16, and real image/video cases. Keep the standard path unless equivalent within the established numerical tolerances.
