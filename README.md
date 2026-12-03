@@ -294,3 +294,23 @@ M1 Max, 1024px, batch 1, two warm-up forwards (one per path), alternating synchr
 | FP32 | 3.382 | 3.188 | 5.7% | 396.4–396.5 / 391.0–393.8 ms |
 
 Additional frames at 7 s and the upstream example sheet preserved thresholded mask IoU of 1.0 in all tested comparisons; maximum soft-alpha difference was 0.0004883 (FP16) or 0.00000012 (FP32). Rectangular fallback reproduced the previous masks exactly on the two clips. These are upstream-output agreement tests, not independent alpha accuracy. The latency benefit is small and workload-dependent; this is primarily a memory optimization. See [paired measurements](benchmarks/pointwise-20261204.json) and `tests/bench_pointwise.py`. Earlier experimental dispatch rows include rejected modes; production uses square grids outside low-memory mode only. Native published weights are unchanged.
+
+### Current native GPU profiling and matched MPS rerun (2026-12-04)
+
+M1 Max, two retained Muse video frames (garden and cat, 3 s), identical normalized 1024px input and source checkpoint, batch 1. Selected mask only, unused final encoder block skipped in both engines. Two warm-ups and four synchronized GPU timings per frame. PyTorch MPS CPU fallback disabled. These were consecutive engine runs, not alternating engines; unrelated GPU activity was observed during this session, but timings within these runs were stable. Report medians of the two per-image medians.
+
+| Precision | Current MLX | Matched MPS | Speedup | Minimum thresholded IoU (MLX vs MPS) |
+|---|---:|---:|---:|---:|
+| FP16 | 287.3 ms | 609.2 ms | 2.12x | 0.999884 |
+| FP32 | 384.2 ms | 682.6 ms | 1.78x | 1.000000 |
+
+Worst per-image partial-alpha MAE against MPS was 0.002483 (FP16) and 0.00000194 (FP32). These are numerical agreement measurements, not ground-truth quality. MLX allocator peaks were 1.594/3.188 GB, not directly comparable to MPS driver allocation. Decode/encode and preprocessing are excluded. See [current matched GPU measurements](benchmarks/mps-current-20261204.json), generated with the existing `tests/bench_mps.py` using the two decoded frames as a manifest.
+
+Synchronized FP16 stage profiling in a lower-contention interval: embedding ~1.6 ms, attention plus normalization/residual ~109 ms, MLP plus normalization/residual ~56 ms, decoder/classifier ~75 ms, mask head ~53 ms. Stage barriers and retained intermediate tensors affect execution, so sums are not an end-to-end benchmark. Attention is the largest stage.
+
+- Padding tokens to a multiple of 32 and masking padded keys gave identical masks but slowed inference from ~287 to ~300 ms in stable paired trials.
+- Deepest-first decoder projection produced identical masks with no reliable benefit; eager evaluation increased peak from 1.594 to 1.714 GB.
+- Ordinary-path chunked classifier pooling showed no memory or reliable latency advantage.
+- Low-memory residual stripes (32/96/128 vs 64) and mask head stripes (128/192/384 vs 256) were screened. A 32-row residual stripe saved ~30 MB but was slower; 128 rows raised peak ~187 MB. The 384-row head had some faster FP16 batch-1 timings under GPU contention but raised batch-2 peak by ~302 MB and slowed FP32. These schedules also change floating-point accumulation. None adopted.
+
+Reproduce the experimental variants with `python tests/bench_stages.py garden.mp4 cat.mp4`; for the low-memory sweep add `--low-memory --variants stripe32 stripe96 stripe128 head128 head192 head384`. See [stage and schedule measurements](benchmarks/stages-20261204.json). The reports retain raw timings, including high-contention trials. Production defaults and published weights are unchanged.

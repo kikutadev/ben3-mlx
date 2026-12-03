@@ -1,0 +1,218 @@
+[
+  {
+    "precision": "fp16",
+    "results": {
+      "mlx": {
+        "engine": "mlx",
+        "precision": "fp16",
+        "mode": "selected",
+        "skip_unused_encoder": false,
+        "version": "0.32.5",
+        "size": 1024,
+        "repeat": 4,
+        "rows": [
+          {
+            "name": "garden",
+            "median_s": 0.28744597896002233,
+            "min_s": 0.28738708375021815,
+            "max_s": 0.2875457499176264,
+            "times_s": [
+              0.2875457499176264,
+              0.28738708375021815,
+              0.28739562490954995,
+              0.2874963330104947
+            ],
+            "allocated_bytes": 224099742,
+            "memory_metric_bytes": 1594171156,
+            "choice": null,
+            "alpha_mean": 0.23101040720939636
+          },
+          {
+            "name": "cat",
+            "median_s": 0.2872177504468709,
+            "min_s": 0.2870242497883737,
+            "max_s": 0.28775337478145957,
+            "times_s": [
+              0.28726508375257254,
+              0.2870242497883737,
+              0.28775337478145957,
+              0.2871704171411693
+            ],
+            "allocated_bytes": 224099742,
+            "memory_metric_bytes": 1594171156,
+            "choice": null,
+            "alpha_mean": 0.33500444889068604
+          }
+        ]
+      },
+      "mps": {
+        "engine": "mps",
+        "precision": "fp16",
+        "mode": "selected",
+        "skip_unused_encoder": true,
+        "version": "2.10.0",
+        "size": 1024,
+        "repeat": 4,
+        "rows": [
+          {
+            "name": "garden",
+            "median_s": 0.608976645860821,
+            "min_s": 0.6088913329876959,
+            "max_s": 0.6091851657256484,
+            "times_s": [
+              0.6088913329876959,
+              0.6089421669021249,
+              0.6090111248195171,
+              0.6091851657256484
+            ],
+            "allocated_bytes": 229082112,
+            "memory_metric_bytes": 4933713920,
+            "choice": 0,
+            "alpha_mean": 0.23102033138275146
+          },
+          {
+            "name": "cat",
+            "median_s": 0.6093576876446605,
+            "min_s": 0.6090704998932779,
+            "max_s": 0.6096248342655599,
+            "times_s": [
+              0.6096248342655599,
+              0.6092616668902338,
+              0.6090704998932779,
+              0.6094537083990872
+            ],
+            "allocated_bytes": 229082112,
+            "memory_metric_bytes": 4933730304,
+            "choice": 0,
+            "alpha_mean": 0.3350062668323517
+          }
+        ]
+      }
+    },
+    "parity": [
+      {
+        "name": "garden",
+        "mae": 2.7196314476896077e-05,
+        "max_error": 0.02734375,
+        "iou": 0.9998844879723101,
+        "partial_mae": 0.0024831495247781277
+      },
+      {
+        "name": "cat",
+        "mae": 1.7436505004297942e-05,
+        "max_error": 0.02685546875,
+        "iou": 0.9999487648048366,
+        "partial_mae": 0.0016166679561138153
+      }
+    ],
+    "source": "retained Muse garden and cat, frame at 3 seconds; concurrent GPU load observed"
+  },
+  {
+    "precision": "fp32",
+    "results": {
+      "mlx": {
+        "engine": "mlx",
+        "precision": "fp32",
+        "mode": "selected",
+        "skip_unused_encoder": false,
+        "version": "0.32.5",
+        "size": 1024,
+        "repeat": 4,
+        "rows": [
+          {
+            "name": "garden",
+            "median_s": 0.38367454148828983,
+            "min_s": 0.3828977909870446,
+            "max_s": 0.3852641670964658,
+            "times_s": [
+              0.3852641670964658,
+              0.383243374992162,
+              0.3828977909870446,
+              0.3841057079844177
+            ],
+            "allocated_bytes": 448133940,
+            "memory_metric_bytes": 3188102076,
+            "choice": null,
+            "alpha_mean": 0.23099149763584137
+          },
+          {
+            "name": "cat",
+            "median_s": 0.384700458496809,
+            "min_s": 0.38348758267238736,
+            "max_s": 0.38535233307629824,
+            "times_s": [
+              0.3841312499716878,
+              0.38348758267238736,
+              0.38535233307629824,
+              0.3852696670219302
+            ],
+            "allocated_bytes": 448133940,
+            "memory_metric_bytes": 3188102076,
+            "choice": null,
+            "alpha_mean": 0.3349974751472473
+          }
+        ]
+      },
+      "mps": {
+        "engine": "mps",
+        "precision": "fp32",
+        "mode": "selected",
+        "skip_unused_encoder": true,
+        "version": "2.10.0",
+        "size": 1024,
+        "repeat": 4,
+        "rows": [
+          {
+            "name": "garden",
+            "median_s": 0.6823483125772327,
+            "min_s": 0.6820470839738846,
+            "max_s": 0.6826097499579191,
+            "times_s": [
+              0.6826097499579191,
+              0.6825920422561467,
+              0.6821045828983188,
+              0.6820470839738846
+            ],
+            "allocated_bytes": 458126080,
+            "memory_metric_bytes": 6043107328,
+            "choice": 0,
+            "alpha_mean": 0.23099152743816376
+          },
+          {
+            "name": "cat",
+            "median_s": 0.6827687083277851,
+            "min_s": 0.6820838330313563,
+            "max_s": 0.6869891248643398,
+            "times_s": [
+              0.6869891248643398,
+              0.6828659167513251,
+              0.6820838330313563,
+              0.6826714999042451
+            ],
+            "allocated_bytes": 458126080,
+            "memory_metric_bytes": 6043123712,
+            "choice": 0,
+            "alpha_mean": 0.3349974453449249
+          }
+        ]
+      }
+    },
+    "parity": [
+      {
+        "name": "garden",
+        "mae": 2.4664817743769163e-08,
+        "max_error": 3.3020973205566406e-05,
+        "iou": 1.0,
+        "partial_mae": 1.5585429764541914e-06
+      },
+      {
+        "name": "cat",
+        "mae": 3.026469741485016e-08,
+        "max_error": 2.288818359375e-05,
+        "iou": 1.0,
+        "partial_mae": 1.9346475710335653e-06
+      }
+    ],
+    "source": "retained Muse garden and cat, frame at 3 seconds; concurrent GPU load observed"
+  }
+]
