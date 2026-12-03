@@ -19,7 +19,7 @@ def main():
     p.add_argument("--refine-edges",action="store_true",help="refine alpha boundaries at original image resolution")
     p.add_argument("--hypothesis-ensemble",action="store_true",help="optional agreement-gated averaging of the three native masks")
     p.add_argument("--flip-ensemble",action="store_true",help="average original and horizontally reflected predictions (two forwards)")
-    p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%); may reduce accuracy")
+    p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%%); may reduce accuracy")
     p.add_argument("--low-memory",action="store_true",help="reduce decoder activation memory; small floating-point differences are possible")
     p.add_argument("--mask",action="store_true",help="also save grayscale alpha masks")
     a=p.parse_args()

@@ -129,7 +129,7 @@ def main():
     p.add_argument("--size",type=int,default=1024)
     p.add_argument("--precision",choices=("fp16","fp32"),default="fp16")
     p.add_argument("--batch-size",type=int,default=1)
-    p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%); may reduce accuracy")
+    p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%%); may reduce accuracy")
     p.add_argument("--low-memory",action="store_true")
     p.add_argument("--decontaminate",action="store_true",help="optional foreground RGB halo correction after final alpha")
     p.add_argument("--refine-edges",action="store_true")

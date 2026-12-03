@@ -108,3 +108,13 @@ def test_keyframe_reuse_small_occlusion():
         changed=rgb.copy()
         changed[y:y+n,x:x+n]=255
         assert state.propagate(state.thumbnail(changed)) is None
+
+
+@pytest.mark.parametrize("module",["ben3_mlx.cli","ben3_mlx.video"])
+def test_cli_help(module):
+    import sys
+    result=subprocess.run([sys.executable,"-m",module,"--help"],
+                          check=True,capture_output=True,text=True)
+    assert "75%" in result.stdout
+    assert "--aspect" in result.stdout
+    assert "--subject-masks" not in result.stdout
