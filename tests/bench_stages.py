@@ -7,6 +7,7 @@ import subprocess
 import time
 from pathlib import Path
 import mlx.core as mx
+import mlx.nn as nn
 import numpy as np
 from PIL import Image
 from ben3_mlx import BEN3
@@ -14,6 +15,7 @@ from ben3_mlx.model import Decoder, Residual, rope
 
 SDPA = mx.fast.scaled_dot_product_attention
 DECODE = Decoder.decode
+GELU = nn.gelu
 
 def aligned(q,k,v,*,scale,**kwargs):
     n = q.shape[-2]
@@ -82,7 +84,7 @@ def main():
     p.add_argument("--low-memory",action="store_true")
     p.add_argument("--aspect",action="store_true")
     p.add_argument("--batch",type=int,default=1)
-    p.add_argument("--variants",nargs="+",default=["aligned","staged","staged_eager"],choices=["aligned","staged","staged_eager","chunked_pool","stripe32","stripe96","stripe128","head128","head192","head384"])
+    p.add_argument("--variants",nargs="+",default=["aligned","staged","staged_eager"],choices=["aligned","staged","staged_eager","chunked_pool","stripe32","stripe96","stripe128","head128","head192","head384","gelu_tanh","gelu_sigmoid"])
     a=p.parse_args()
     m=BEN3("weights/ben3.safetensors",precision=a.precision,low_memory=a.low_memory,aspect=a.aspect)
     rows=[]
@@ -92,6 +94,7 @@ def main():
     head=m.model.seg_head.mask_head
     base_head=head.stripe_rows
     def configure(name):
+        nn.gelu={"gelu_tanh":nn.gelu_approx,"gelu_sigmoid":nn.gelu_fast_approx}.get(name,GELU)
         for module,rows in zip(residuals,base_stripes):
             module.stripe_rows=int(name[6:]) if name.startswith("stripe") else rows
         head.stripe_rows=int(name[4:]) if name.startswith("head") else base_head

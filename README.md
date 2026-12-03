@@ -314,3 +314,25 @@ Synchronized FP16 stage profiling in a lower-contention interval: embedding ~1.6
 - Low-memory residual stripes (32/96/128 vs 64) and mask head stripes (128/192/384 vs 256) were screened. A 32-row residual stripe saved ~30 MB but was slower; 128 rows raised peak ~187 MB. The 384-row head had some faster FP16 batch-1 timings under GPU contention but raised batch-2 peak by ~302 MB and slowed FP32. These schedules also change floating-point accumulation. None adopted.
 
 Reproduce the experimental variants with `python tests/bench_stages.py garden.mp4 cat.mp4`; for the low-memory sweep add `--low-memory --variants stripe32 stripe96 stripe128 head128 head192 head384`. See [stage and schedule measurements](benchmarks/stages-20261204.json). The reports retain raw timings, including high-contention trials. Production defaults and published weights are unchanged.
+
+### Original-resolution alpha evaluation (2026-12-04)
+
+The original-resolution [AIM-500 mirror](https://huggingface.co/datasets/nobg/AIM-500) default parquet is pinned at `d448a90ad3769eae2264086724cf7c8d03404a3b`, verified against its published SHA-256 `26ebf8c39e7c4e2e7fcf7daaf1e415eeb76a49bb809cb8f7d81cf102f0aeb1ef`. The mirror states the bytes match the authors' dataset; the original Google Drive files were not independently fetched. Every evaluated alpha decoded from PNG, at matching original image dimensions, without preview JPEG conversion.
+
+52 distinct images, two interleaved stratified subsets of 26 (each 8 transparent, 3 each of six other categories). FP16 low-memory, 1024 square model grid, 8-bit source-resolution alpha as in the public API. Report mean per-image whole-image MAE, SAD (sum of absolute errors / 1000), and partial-alpha MAE on ground-truth alpha in (0.01, 0.99). Thresholded IoU is auxiliary, not a substitute for alpha metrics. These deliberately oversample transparency; not the full 500-image score.
+
+| Mode | Holdout MAE | Holdout partial-alpha MAE | Holdout SAD | Holdout IoU |
+|---|---:|---:|---:|---:|
+| Classifier-selected | 0.040659 | 0.258574 | 66.302 | 0.793474 |
+| Luminance refinement | 0.040204 | 0.230215 | 65.586 | 0.795733 |
+| Native consensus | 0.040312 | 0.247236 | 65.712 | 0.794635 |
+| Consensus + luminance refinement | 0.039965 | 0.224816 | 65.176 | 0.796642 |
+| Experimental consensus + RGB refinement | 0.039901 | 0.227100 | 65.056 | 0.796325 |
+
+Consensus plus luminance refinement reduced holdout partial-alpha MAE by 13.1% and whole-image MAE by 1.7%; 18/26 improved in whole-image MAE. The development set showed the same direction (partial-alpha MAE 0.227181 to 0.179341). On the eight transparent holdout images alone, IoU was 0.379010 to 0.381295 and MAE 0.114574 to 0.113199: neither method reliably recovers transparent interiors. On the other 18, partial-alpha MAE fell from 0.208981 to 0.162209. Defaults remain unchanged. The RGB-guided experimental variant slightly improved whole-image MAE but worsened partial-alpha MAE and IoU relative to luminance refinement on both subsets; not adopted. RGB filtering alone cost ~100 ms median on each subset.
+
+Reproduce using the pinned original parquet (download by HTTPS, not Git LFS checkout), install `pyarrow` for the evaluation only, and run `python tests/bench_aim_original.py research/aim500-original.parquet --part 0 --rgb-guide --report research/aim-dev.json`, then part 1. Raw results: [development](benchmarks/aim-original-dev-20261204.json), [holdout](benchmarks/aim-original-holdout-20261204.json). Dataset: Li, Zhang and Tao, Deep Automatic Natural Image Matting (IJCAI 2021). No dataset bytes are redistributed here.
+
+### GELU arithmetic screening
+
+The exact GELU remains the default. FP16 paired trials on the same two Muse inputs, 1024 square, four alternating timed pairs, showed the tanh approximation was slower (~292 vs 287 ms) and the sigmoid approximation showed no material speed benefit while causing maximum alpha error up to 0.898 and minimum IoU 0.988246. Neither reduced allocator peak. See [arithmetic measurements](benchmarks/encoder-arithmetic-20261204.json) and `tests/bench_stages.py --variants gelu_tanh gelu_sigmoid`.
