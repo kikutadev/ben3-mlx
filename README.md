@@ -281,3 +281,27 @@ On 16 additional AIM-500 viewer samples (production API, 1024 FP16 low-memory), 
 A new Muse-generated cat video (1280x720, 24 fps, 240 frames) was evaluated at every frame, plus 48 consecutive frames of the earlier generated garden video. Mean motion-aligned edge alpha difference with consensus + refinement + temporal stabilization decreased from 0.06080 to 0.05675 on the cat and 0.05179 to 0.04642 on the garden clip. Consensus alone slightly increased motion difference on the cat. Neither video has ground-truth alpha. On the cat, the lowest classifier/consensus IoU was 0.97376; furniture was sometimes incorrectly included. Testing all three heads at 1024 and 1536 on three occluded frames did not solve subject isolation consistently. This is a semantic foreground-selection limitation, not simply an edge-resolution limitation. Six-frame FFV1 export with consensus, refinement, temporal blending and RGB correction passed.
 
 See [measurements](benchmarks/hypothesis-ensemble-20261203.json), `tests/bench_hypotheses.py` and `tests/bench_hypothesis_video.py`. Recreate the holdout with `python tools/fetch_aim_subset.py research/aim --offsets 12 35 79 103 152 188 233 267 303 348 397 441 467 477 498 54`, then run `python tests/bench_hypotheses.py research/aim/manifest.json --report research/hypotheses.json`.
+
+### Optional subject-conditioned video alpha
+
+The normal BEN3 model remains unprompted. For a specific subject, supply a separate sequence of binary subject masks (source resolution, numbered `000000.png`, `000001.png`, ... from frame zero). The subject constraint preserves each existing alpha value inside the guide, attenuates it smoothly over a short outer margin, and removes alpha beyond that margin. It does not invent missing or occluded foreground. An empty guide deliberately clears the frame. The default margin scales to 8 pixels at a 1280-pixel long side; use `--subject-margin` to override it.
+
+```sh
+ben3-mlx-video input.mp4 -o foreground.mkv --low-memory --refine-edges \
+  --hypothesis-ensemble --subject-masks guides --temporal --decontaminate
+```
+
+For example, the optional `tools/generate_subject_masks.py` adapter runs a separately installed and licensed SAM3-MLX model:
+
+```sh
+python tools/generate_subject_masks.py input.mp4 guides \
+  --prompt cat --checkpoint /path/to/sam3/model.safetensors
+```
+
+Run the two stages in separate processes to release the subject model before BEN3 inference. The adapter chooses the highest-scoring text detection independently per frame; it is not persistent instance tracking, and can switch between subjects of the same category. It fails on a missing confident detection by default; `--allow-empty` explicitly permits transparent frames. The adapter's manifest binds masks to the source video SHA-256 and frame count. The video exporter rejects missing/mismatched masks and never publishes a partial output on error. SAM3 code/weights are not bundled or required by BEN3-MLX.
+
+On 48 consecutive occluded frames from the existing Muse-generated cat clip, the subject constraint removed a mean 97.0% of alpha mass outside the SAM3 subject mask while preserving all alpha values inside it. Mean foreground area changed from 40.91% to 21.00%; every decoded output alpha frame matched the intended alpha exactly. Median guide application cost was 4.05 ms; SAM3 BF16 detection cost was a median 1.129 seconds/frame, peak 3.645 GB MLX allocator memory. BEN3 + guide export took 19.70 seconds with a 1.425 GB MLX peak. A six-frame integration with temporal and RGB correction passed. The two models were not concurrently resident. These metrics are guide agreement and runtime, not ground-truth alpha accuracy. Internal visual comparison showed removal of most chair pixels; narrow residuals, truncated fur, and ambiguity remain possible.
+
+In three synthetic occluder-width cases with deliberately contaminated initial alpha, mean alpha MAE fell from 0.07750 to 0.00708 with accurate guides, 0.00893 with eroded guides, and 0.01352 with shifted guides. A guide omitting a subject region lost 27.7% of true alpha mass on average, demonstrating the risk of missed detections. This tests the constraint, not either model's real-image accuracy.
+
+See [subject-guidance measurements](benchmarks/subject-guidance-20261203.json), `tests/bench_subject_video.py`, and `tests/bench_subject_constraint.py`.
