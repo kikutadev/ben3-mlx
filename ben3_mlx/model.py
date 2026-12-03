@@ -166,6 +166,22 @@ class MaskHead(nn.Module):
         for layer in self.upsample_2x: x=layer(x)
         return resize(x,size)
     def __call__(self,x,size):
+        h,w=x.shape[1:3]
+        rows=self.stripe_rows
+        if not rows or h<=rows or tuple(size)!=(2*h,2*w):
+            return self._all(x,size)
+        pieces=[]
+        for start in range(0,h,rows):
+            end=min(start+rows,h)
+            lo=max(0,start-3)
+            hi=min(h,end+3)
+            z=self._all(x[:,lo:hi],(2*(hi-lo),2*w))
+            z=z[:,2*(start-lo):2*(end-lo)]
+            mx.eval(z)
+            pieces.append(z)
+        return mx.concatenate(pieces,axis=1)
+
+    def _all(self,x,size):
         x=self.features(x,size)
         masks=[]
         for head in self.mask_heads:

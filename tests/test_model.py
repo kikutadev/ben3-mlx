@@ -181,3 +181,32 @@ def test_decontamination_preserves_confident_pixels_and_alpha():
     assert z[150,42,1]<rgb[150,42,1]
     assert z.shape==rgb.shape and z.dtype==np.uint8
     np.testing.assert_array_equal(decontaminate_rgb(rgb,np.full_like(alpha,255)),rgb)
+
+def test_consensus_rejects_disagreeing_hypothesis():
+    from ben3_mlx import consensus_alpha
+    a=np.zeros((2,16,16,3),np.float32)
+    a[:,4:12,4:12,0]=.9
+    a[:,4:12,4:12,1]=.87
+    a[:,:,:,2]=.95
+    logits=mx.array([[1.,0.,0.],[0.,0.,1.]])
+    result=np.array(consensus_alpha(mx.array(a),logits))
+    np.testing.assert_allclose(result[0,...,0],a[0,...,:2].mean(-1),atol=1e-6)
+    np.testing.assert_array_equal(result[1,...,0],a[1,...,2])
+
+
+def test_hypothesis_forward_striped():
+    weights=Path("weights/ben3.safetensors")
+    if not weights.exists():pytest.skip("local checkpoint required")
+    model=BEN3(weights,128,precision="fp16",low_memory=True,hypothesis_ensemble=True)
+    x=model.preprocess([Image.new("RGB",(43,51),"blue")])
+    head=model.model.seg_head.mask_head
+    head.stripe_rows=0
+    masks,logits=model.forward_hypotheses(x)
+    assert masks.shape==(1,128,128,3) and logits.shape==(1,3)
+    head.stripe_rows=17
+    a,b=model.forward_hypotheses(x)
+    np.testing.assert_allclose(np.array(a),np.array(masks),atol=.004,rtol=.004)
+    np.testing.assert_array_equal(np.array(b),np.array(logits))
+    y=model.forward(x)
+    assert y.shape==(1,128,128,1) and np.isfinite(np.array(y)).all()
+    assert model.inference(Image.new("RGB",(43,51),"blue")).size==(43,51)

@@ -17,6 +17,7 @@ def main():
     p.add_argument("--batch-size",type=int,default=1)
     p.add_argument("--decontaminate",action="store_true",help="optional foreground RGB halo correction")
     p.add_argument("--refine-edges",action="store_true",help="refine alpha boundaries at original image resolution")
+    p.add_argument("--hypothesis-ensemble",action="store_true",help="optional agreement-gated averaging of the three native masks")
     p.add_argument("--flip-ensemble",action="store_true",help="average original and horizontally reflected predictions (two forwards)")
     p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%); may reduce accuracy")
     p.add_argument("--low-memory",action="store_true",help="reduce decoder activation memory; small floating-point differences are possible")
@@ -32,7 +33,7 @@ def main():
     if len(set(outputs))!=len(outputs) or any(f.exists() for f in outputs):
         p.error("output already exists or filenames collide")
     a.output_dir.mkdir(parents=True,exist_ok=True)
-    model=BEN3.from_pretrained(a.repo_id,revision=a.revision,image_size=a.size,precision=a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges,aspect=a.aspect,decontaminate=a.decontaminate) if a.repo_id else BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges,aspect=a.aspect,decontaminate=a.decontaminate)
+    model=BEN3.from_pretrained(a.repo_id,revision=a.revision,image_size=a.size,precision=a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges,aspect=a.aspect,decontaminate=a.decontaminate,hypothesis_ensemble=a.hypothesis_ensemble) if a.repo_id else BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,flip_ensemble=a.flip_ensemble,refine_edges=a.refine_edges,aspect=a.aspect,decontaminate=a.decontaminate,hypothesis_ensemble=a.hypothesis_ensemble)
     for start in range(0,len(a.inputs),a.batch_size):
         batch=[]
         for path in a.inputs[start:start+a.batch_size]:

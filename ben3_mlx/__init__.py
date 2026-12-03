@@ -36,8 +36,30 @@ def load_weights(model, path, dtype, *, prune=False):
     mx.eval(model.parameters())
     return model
 
+def consensus_alpha(masks,logits):
+    """Average only hypotheses agreeing globally with the classifier choice.
+
+    Decisions are made on the model grid, independently for each sample.
+    Disagreement is measured in float32 to avoid half-precision reductions.
+    The original classifier choice is always included. Output is float32.
+    """
+    a=masks.astype(mx.float32)
+    indices=mx.argmax(logits,axis=-1).reshape(-1,1,1,1)
+    base=mx.take_along_axis(a,indices,axis=-1)
+    diff=mx.mean(mx.abs(a-base),axis=(1,2))
+    fg=a>.5
+    ref=base>.5
+    intersection=mx.sum(fg&ref,axis=(1,2))
+    union=mx.sum(fg|ref,axis=(1,2))
+    iou=mx.where(union==0,1,intersection.astype(mx.float32)/mx.maximum(union,1))
+    accepted=(diff<.015)&(iou>.95)
+    accepted=accepted|(mx.arange(3)[None,:]==indices.reshape(-1,1))
+    weights=accepted.astype(mx.float32)
+    return mx.sum(a*weights[:,None,None,:],axis=-1,keepdims=True)/mx.sum(weights,axis=-1).reshape(-1,1,1,1)
+
+
 class BEN3:
-    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False):
+    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False,hypothesis_ensemble=False):
         if image_size < 32 or image_size % 16:
             raise ValueError("image_size must be a multiple of 16, at least 32")
         if precision not in ("fp32","fp16"): raise ValueError("precision must be fp32 or fp16")
@@ -54,6 +76,7 @@ class BEN3:
         self.flip_ensemble=bool(flip_ensemble)
         self.refine_edges=bool(refine_edges)
         self.decontaminate=bool(decontaminate)
+        self.hypothesis_ensemble=bool(hypothesis_ensemble)
         if self.low_memory:
             self.model.seg_head.chunked_pool=True
             self.model.seg_head.mask_head.stripe_rows=256
@@ -61,13 +84,13 @@ class BEN3:
                 if isinstance(module,Residual):
                     module.stripe_rows=64
     @classmethod
-    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False):
+    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False,hypothesis_ensemble=False):
         """Load a native BEN3 MLX model repository from Hugging Face."""
         if precision not in ("fp32","fp16"):
             raise ValueError("precision must be fp32 or fp16")
         from huggingface_hub import hf_hub_download
         checkpoint=hf_hub_download(repo_id,f"model.{precision}.safetensors",revision=revision)
-        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges,aspect=aspect,decontaminate=decontaminate)
+        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges,aspect=aspect,decontaminate=decontaminate,hypothesis_ensemble=hypothesis_ensemble)
     def input_shape(self, size):
         """Return (height, width) of the model grid for an oriented image."""
         w,h=size
@@ -98,14 +121,27 @@ class BEN3:
             raise ValueError("preprocess requires a nonempty batch")
         x=mx.array(np.stack(rgb),dtype=mx.float32)/255
         return ((x-mx.array([.485,.456,.406]))/mx.array([.229,.224,.225])).astype(self.dtype)
+    def forward_hypotheses(self,x):
+        """Return all three soft alpha masks (NHWC) and classifier logits.
+
+        x is normalized NHWC model input; no flip ensemble or source-resolution
+        processing is applied. Low-memory mode also bounds the all-head path.
+        """
+        masks,logits=self.model(x)
+        return mx.sigmoid(masks),logits
+
+    def _forward_once(self,x):
+        if not self.hypothesis_ensemble:
+            return mx.sigmoid(self.model.selected(x))
+        masks,logits=self.forward_hypotheses(x)
+        return consensus_alpha(masks,logits)
+
     def forward(self,x):
-        alpha=mx.sigmoid(self.model.selected(x))
+        alpha=self._forward_once(x)
         if not self.flip_ensemble:
             return alpha
-        # Finish the first forward before starting the reflected input;
-        # retain only its soft alpha, not the decoder activations.
         mx.eval(alpha)
-        flipped=mx.sigmoid(self.model.selected(x[:,:,::-1,:]))[:,:,::-1,:]
+        flipped=self._forward_once(x[:,:,::-1,:])[:,:,::-1,:]
         return (alpha.astype(mx.float32)+flipped.astype(mx.float32))*0.5
     def iter_masks(self,images,batch_size=1):
         """Yield (oriented source image, uint8 alpha), at most one batch in memory."""
