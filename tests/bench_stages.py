@@ -11,11 +11,12 @@ import mlx.nn as nn
 import numpy as np
 from PIL import Image
 from ben3_mlx import BEN3
-from ben3_mlx.model import Decoder, Residual, rope
+from ben3_mlx.model import Decoder, Residual, Block, rotate, rope
 
 SDPA = mx.fast.scaled_dot_product_attention
 DECODE = Decoder.decode
 GELU = nn.gelu
+BLOCK = Block.__call__
 
 def aligned(q,k,v,*,scale,**kwargs):
     n = q.shape[-2]
@@ -84,7 +85,7 @@ def main():
     p.add_argument("--low-memory",action="store_true")
     p.add_argument("--aspect",action="store_true")
     p.add_argument("--batch",type=int,default=1)
-    p.add_argument("--variants",nargs="+",default=["aligned","staged","staged_eager"],choices=["aligned","staged","staged_eager","chunked_pool","stripe32","stripe96","stripe128","head128","head192","head384","gelu_tanh","gelu_sigmoid"])
+    p.add_argument("--variants",nargs="+",default=["aligned","staged","staged_eager"],choices=["aligned","staged","staged_eager","chunked_pool","stripe32","stripe96","stripe128","head128","head192","head384","gelu_tanh","gelu_sigmoid","fused_mlp_residual","fused_attention_residual","fused_both_residual"])
     a=p.parse_args()
     m=BEN3("weights/ben3.safetensors",precision=a.precision,low_memory=a.low_memory,aspect=a.aspect)
     rows=[]
@@ -93,7 +94,42 @@ def main():
     base_stripes=[module.stripe_rows for module in residuals]
     head=m.model.seg_head.mask_head
     base_head=head.stripe_rows
+    fused={}
+    def prepare_fused():
+        if fused:
+            return
+        for block in m.model.encoder.layer[:11]:
+            for key,proj,scale in (("attn",block.attention.o_proj,block.layer_scale1.lambda1),
+                                   ("mlp",block.mlp.down_proj,block.layer_scale2.lambda1)):
+                weight=(proj.weight.astype(mx.float32)*scale.astype(mx.float32)[:,None]).astype(proj.weight.dtype)
+                bias=(proj.bias.astype(mx.float32)*scale.astype(mx.float32)).astype(proj.bias.dtype)
+                mx.eval(weight,bias)
+                fused[(id(block),key)]=(weight,bias)
+    def fused_block(mode):
+        def call(block,x,c,s):
+            if mode in ("fused_attention_residual","fused_both_residual"):
+                a=block.attention
+                inp=block.norm1(x)
+                b,n,d=inp.shape
+                def heads(v):return v.reshape(b,n,12,64).transpose(0,2,1,3)
+                q,k,v=heads(a.q_proj(inp)),heads(a.k_proj(inp)),heads(a.v_proj(inp))
+                z=SDPA(rotate(q,c,s),rotate(k,c,s),v,scale=.125).transpose(0,2,1,3).reshape(b,n,d)
+                w,bias=fused[(id(block),"attn")]
+                x=mx.addmm(x+bias,z,w.T)
+            else:
+                x=x+block.layer_scale1(block.attention(block.norm1(x),c,s))
+            if mode in ("fused_mlp_residual","fused_both_residual"):
+                z=nn.gelu(block.mlp.up_proj(block.norm2(x)))
+                w,bias=fused[(id(block),"mlp")]
+                return mx.addmm(x+bias,z,w.T)
+            return x+block.layer_scale2(block.mlp(block.norm2(x)))
+        return call
     def configure(name):
+        if name.startswith("fused_"):
+            prepare_fused()
+            Block.__call__=fused_block(name)
+        else:
+            Block.__call__=BLOCK
         nn.gelu={"gelu_tanh":nn.gelu_approx,"gelu_sigmoid":nn.gelu_fast_approx}.get(name,GELU)
         for module,rows in zip(residuals,base_stripes):
             module.stripe_rows=int(name[6:]) if name.startswith("stripe") else rows
@@ -132,5 +168,5 @@ def main():
             configure("base")
             rows.append(dict(input=path,first_s=first,profile_s=prof,variants=variants))
     finally:configure("base")
-    print(json.dumps(dict(precision=a.precision,seconds=a.seconds,low_memory=a.low_memory,aspect=a.aspect,batch=a.batch,rows=rows),indent=2))
+    print(json.dumps(dict(fused_weight_memory_note="If fusion is tested, cached folded weights remain resident after preparation in both paths; absolute peak is not a production memory claim.",precision=a.precision,seconds=a.seconds,low_memory=a.low_memory,aspect=a.aspect,batch=a.batch,rows=rows),indent=2))
 if __name__=="__main__":main()

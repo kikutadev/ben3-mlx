@@ -336,3 +336,34 @@ Reproduce using the pinned original parquet (download by HTTPS, not Git LFS chec
 ### GELU arithmetic screening
 
 The exact GELU remains the default. FP16 paired trials on the same two Muse inputs, 1024 square, four alternating timed pairs, showed the tanh approximation was slower (~292 vs 287 ms) and the sigmoid approximation showed no material speed benefit while causing maximum alpha error up to 0.898 and minimum IoU 0.988246. Neither reduced allocator peak. See [arithmetic measurements](benchmarks/encoder-arithmetic-20261204.json) and `tests/bench_stages.py --variants gelu_tanh gelu_sigmoid`.
+
+### Full AIM-500 original-resolution benchmark (2026-12-04)
+
+All 500 images from the pinned original-resolution parquet above were evaluated, with the exact same FP16, low-memory, 1024-square checkpoint and source-resolution uint8 alpha as the public API. No test images were generated or redistributed. Whole-image SAD/MSE/MAD, gradient (sigma=1.4, squared magnitude error / 10), and connectivity (4-connected largest intersection component, threshold step 0.1, theta 0.15, /1000) follow the definitions in [AIM core/evaluate.py](https://github.com/JizhiziLi/AIM/blob/master/core/evaluate.py); the connectivity implementation uses OpenCV SAUF with row-major tie breaking and omits the unused distance map. Its output was cross-checked against an independent SciPy label implementation on 15 random arrays and flat-alpha edge cases. Float64 summation reduces accumulation error. This is our measured evaluation, not an externally certified leaderboard submission.
+
+| Mode | SAD ↓ | MSE ↓ | MAD ↓ | Partial-alpha MAE ↓ | Gradient ↓ | Connectivity ↓ | IoU ↑ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Selected | 27.1802 | 0.009006 | 0.016271 | 0.215260 | 37.5678 | 27.0008 | 0.935125 |
+| Luminance refinement | 26.1377 | 0.007999 | 0.015657 | 0.174401 | — | — | 0.940354 |
+| Native consensus | 26.5093 | 0.008624 | 0.015882 | 0.201311 | — | — | 0.936614 |
+| Consensus + refinement | 25.6332 | 0.007782 | 0.015367 | 0.166280 | 21.3949 | 25.2643 | 0.941634 |
+
+Combined processing reduces MAD by 5.56%, partial-alpha MAE by 22.75%, gradient error by 43.05%, and connectivity error by 6.43%; 413/500 images improve in whole-image MAE and 87 worsen. The full set includes the earlier development/holdout subsets and is not an independent holdout. Results for all 52 overlapping images match those earlier evaluations exactly in MAD. The classifier-selected output from the all-head path and the selected-only production path matched bit-for-bit on every image (both forwards independently evaluated). The existing optional settings remain opt-in.
+
+| Category | Count | Selected IoU | Consensus + refinement IoU | Selected MAD | Combined MAD |
+|---|---:|---:|---:|---:|---:|
+| Animal | 200 | 0.9760 | 0.9800 | 0.008792 | 0.007899 |
+| Portrait | 100 | 0.9763 | 0.9808 | 0.008587 | 0.007809 |
+| Plant | 75 | 0.9379 | 0.9498 | 0.017775 | 0.016094 |
+| Furniture | 45 | 0.9622 | 0.9718 | 0.005687 | 0.006210 |
+| Toy | 36 | 0.9598 | 0.9645 | 0.015573 | 0.014698 |
+| Transparent | 34 | 0.4920 | 0.5061 | 0.097432 | 0.095656 |
+| Fruit | 10 | 0.9802 | 0.9840 | 0.005619 | 0.005461 |
+
+Transparent interiors remain a model limitation; furniture MAD regresses despite better thresholded IoU. On the authors' NS (non-salient) 33-image slice, IoU is 0.6093 to 0.6302; on STM (transparent/meticulous) 43 images it is 0.8005 to 0.8143; on SO (salient opaque) 424 images it is 0.9741 to 0.9788.
+
+Reproduce with `python tests/bench_aim_full.py research/aim500-original.parquet --report research/aim-full.json` (evaluation-only scipy and pyarrow dependencies). The script verifies the dataset checksum and checkpoints results by index; `--limit` bounds new images per invocation. [Per-image measurements](benchmarks/aim-full-20261204.json). Raw benchmark predictions and dataset download are not kept.
+
+### Encoder residual/projection fusion screening
+
+Fold per-channel layer scale into the output projection weights and bias, then use addmm to combine the projection with the residual. Tested attention, MLP and both, FP16/FP32, on two retained Muse inputs. This changes floating-point rounding, not the architecture. During a lower-contention interval FP16 both-fused medians were 286.4 versus 288.2 ms (~0.6%); FP32 best both-fused median 381.8 versus 384.5 ms (~0.7%). Other runs showed mixed timings under GPU contention; FP16 maximum pixel alpha error reached 0.03394. No reliable speed or quality benefit. Cached folded weights are retained in both timed paths, so absolute memory peaks in the experiment are not a production memory claim. None of the variants were adopted. See [paired measurements](benchmarks/residual-fusion-20261204.json) and `tests/bench_stages.py --variants fused_mlp_residual fused_attention_residual fused_both_residual`.
