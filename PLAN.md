@@ -46,3 +46,5 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Decoder algebraic fusion frontier
 - Test collapsing the final pointwise projection and mask-head convolution, with exact padding/bias correction and independent classifier pooling. Compare synchronized baseline/optimized runs and soft-alpha parity on diverse images. Keep original path unless the quality/speed tradeoff is justified.
 - Check rectangular encoder grids as a separate optional quality/speed tradeoff, not an equivalent replacement for square preprocessing.
+- Rectangular inference with conservative 75% short-side floor implemented and tested on 16 development and 8 holdout images, plus paired video runs. Square remains default because rectangular inference reduces quality slightly. Two algebraic convolution fusions rejected for lack of reliable speed benefit.
+- Remaining: controlled attention/decoder bandwidth optimization, approximate temporal reuse separately from exact inference, broader lossless matting benchmark. Real-time 30 fps not established.

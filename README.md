@@ -209,3 +209,13 @@ The 60-frame low-memory + edge-refinement end-to-end MOV run took 21.39 s (2.81 
 Motion-compensated stabilization reduced known-motion-aligned alpha differences by 22.7%, 5.8%, and 10.6% on three translated AIM-500 stills (animal, plant, transparent object), with a slightly lower mean absolute error against their transformed masks in all three cases. The median additional filter time was about 15 ms at 768x512. These are synthetic translation tests, not proof of stability on arbitrary natural video. A 12-frame animated illustration clip with temporal + refinement + low-memory also encoded successfully and sampled frames were visually checked.
 
 See [video measurements](benchmarks/video-20261203.json), `tests/bench_video.py` and `tests/bench_temporal.py`. Use `python tools/fetch_aim_subset.py research/aim --offsets 47 217 489` to recreate the known-motion inputs. Source video and test images are not redistributed.
+
+### Optional rectangular inference
+
+Use `BEN3(precision="fp16", aspect=True)` or `--aspect` in either CLI. The long side remains 1024 by default; the short side is rounded to a multiple of 32 and clamped to at least 75% of the long side. This reduces distortion but does not fully preserve extreme aspect ratios. Square input remains the default. Mixed-grid batches are processed in order.
+
+On eight additional AIM-500 viewer samples, median forward latency was 396 ms square vs 287 ms rectangular. Mean IoU was 0.979027 vs 0.977064; soft-pixel MAE 0.182010 vs 0.186107. With optional edge refinement, rectangular soft-pixel MAE was 0.152792, but overall MAE remained higher than unrefined square (0.008163 vs 0.007743). Initial eight DIS5K samples had mean IoU 0.917113 vs 0.910606; worst individual drop 0.02138. These are subset tests, not full dataset scores.
+
+Paired 16-frame video runs with low-memory mode: mean 2.21 fps square vs 2.98 fps rectangular, peak allocator usage 1.403 vs 1.190 GB; mean alpha difference relative to square 0.00220. Timing varies with GPU contention. No encoding included in timing.
+
+Final projection/mask convolution fusion and transposed-convolution reassembly fusion were evaluated but not adopted: no reliable speed win, numerical differences. Reassembly fusion saved about 94 MB peak in five FP16 examples. See [measurements](benchmarks/aspect-fusion-20261203.json). Reproduce the holdout with `python tools/fetch_aim_subset.py research/aim --offsets 62 98 134 170 242 314 386 494`, then `python tests/bench_aspect.py research/aim/manifest.json --report research/aspect.json --refine-edges`.
