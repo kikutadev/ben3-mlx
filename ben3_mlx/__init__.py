@@ -7,6 +7,7 @@ import cv2
 import mlx.core as mx
 from .model import BEN3Model,Residual,resize
 from .refine import refine_alpha
+from .decontaminate import decontaminate_rgb
 
 REPO="kikuta/BEN3-MLX"
 REVISION="06c94174e49bfec41a15298fcfc3ff79d2d185d1"
@@ -36,7 +37,7 @@ def load_weights(model, path, dtype, *, prune=False):
     return model
 
 class BEN3:
-    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False):
+    def __init__(self,checkpoint=None,image_size=1024,precision="fp32",*,low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False):
         if image_size < 32 or image_size % 16:
             raise ValueError("image_size must be a multiple of 16, at least 32")
         if precision not in ("fp32","fp16"): raise ValueError("precision must be fp32 or fp16")
@@ -52,6 +53,7 @@ class BEN3:
         self.low_memory=bool(low_memory)
         self.flip_ensemble=bool(flip_ensemble)
         self.refine_edges=bool(refine_edges)
+        self.decontaminate=bool(decontaminate)
         if self.low_memory:
             self.model.seg_head.chunked_pool=True
             self.model.seg_head.mask_head.stripe_rows=256
@@ -59,13 +61,13 @@ class BEN3:
                 if isinstance(module,Residual):
                     module.stripe_rows=64
     @classmethod
-    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False):
+    def from_pretrained(cls,repo_id,*,revision=None,image_size=1024,precision="fp16",low_memory=False,flip_ensemble=False,refine_edges=False,aspect=False,decontaminate=False):
         """Load a native BEN3 MLX model repository from Hugging Face."""
         if precision not in ("fp32","fp16"):
             raise ValueError("precision must be fp32 or fp16")
         from huggingface_hub import hf_hub_download
         checkpoint=hf_hub_download(repo_id,f"model.{precision}.safetensors",revision=revision)
-        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges,aspect=aspect)
+        return cls(checkpoint,image_size,precision,low_memory=low_memory,flip_ensemble=flip_ensemble,refine_edges=refine_edges,aspect=aspect,decontaminate=decontaminate)
     def input_shape(self, size):
         """Return (height, width) of the model grid for an oriented image."""
         w,h=size
@@ -139,7 +141,7 @@ class BEN3:
     def iter_inference(self,images,batch_size=1):
         """Yield original-resolution RGBA images without retaining previous frames."""
         for im,mask in self.iter_masks(images,batch_size):
-            rgba=im.convert("RGBA")
+            rgba=Image.fromarray(decontaminate_rgb(np.asarray(im.convert("RGB")),mask)).convert("RGBA") if self.decontaminate else im.convert("RGBA")
             rgba.putalpha(Image.fromarray(mask))
             yield rgba
 

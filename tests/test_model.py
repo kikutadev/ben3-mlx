@@ -164,3 +164,20 @@ def test_striped_selected_mask_head(dtype):
         actual=head.selected(x,size,choices)
         tol=2e-5 if dtype==mx.float32 else 2e-3
         np.testing.assert_allclose(np.array(actual),np.array(expected),atol=tol,rtol=tol)
+
+def test_decontamination_preserves_confident_pixels_and_alpha():
+    from ben3_mlx.decontaminate import decontaminate_rgb
+    rgb=np.zeros((300,320,3),np.uint8)
+    rgb[:]=[20,180,40]
+    alpha=np.zeros((300,320),np.uint8)
+    alpha[50:250,50:270]=255
+    alpha[80:220,40:50]=128
+    rgb[alpha==255]=[200,40,150]
+    rgb[alpha==128]=[110,110,95]
+    z=decontaminate_rgb(rgb,alpha)
+    np.testing.assert_array_equal(z[alpha==0],rgb[alpha==0])
+    np.testing.assert_array_equal(z[alpha==255],rgb[alpha==255])
+    assert z[150,42,0]>rgb[150,42,0]
+    assert z[150,42,1]<rgb[150,42,1]
+    assert z.shape==rgb.shape and z.dtype==np.uint8
+    np.testing.assert_array_equal(decontaminate_rgb(rgb,np.full_like(alpha,255)),rgb)

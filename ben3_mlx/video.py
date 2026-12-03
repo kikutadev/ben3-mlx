@@ -11,11 +11,12 @@ import cv2
 import numpy as np
 from .temporal import TemporalAlpha
 from .keyframe import iter_keyframes
+from .decontaminate import decontaminate_rgb
 from PIL import Image
 from . import BEN3
 
 
-def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,keyframe_reuse=False):
+def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,keyframe_reuse=False,decontaminate=False):
     """Process a constant-rate video; write a silent, lossless RGBA MOV or MKV.
 
     Frame timestamps are represented by the nominal source frame rate.
@@ -70,7 +71,21 @@ def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,k
             stdin=subprocess.PIPE)
         count=0
         smoother=TemporalAlpha() if temporal else None
-        stream=iter_keyframes(model,frames()) if keyframe_reuse else model.iter_inference(frames(),batch_size)
+        # RGB restoration must use the final alpha and original source RGB.
+        # A model configured for image RGB restoration must not restore twice.
+        model_restore=getattr(model,"decontaminate",False)
+        if keyframe_reuse:
+            stream=iter_keyframes(model,frames())
+        elif model_restore:
+            def raw_stream():
+                for im,mask in model.iter_masks(frames(),batch_size):
+                    rgba=im.convert("RGBA")
+                    rgba.putalpha(Image.fromarray(mask))
+                    yield rgba
+            stream=raw_stream()
+        else:
+            stream=model.iter_inference(frames(),batch_size)
+        decontaminate=decontaminate or model_restore
         for rgba in stream:
             if rgba.mode!="RGBA" or rgba.size!=(w,h):
                 raise ValueError("Inference returned an invalid RGBA frame")
@@ -79,6 +94,11 @@ def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,k
                 alpha=np.asarray(rgba.getchannel("A"),dtype=np.float32)/255
                 alpha=smoother.update(rgb,alpha)
                 rgba.putalpha(Image.fromarray(np.rint(alpha*255).astype(np.uint8)))
+            if decontaminate:
+                alpha=np.asarray(rgba.getchannel("A"))
+                rgb=decontaminate_rgb(np.asarray(rgba.convert("RGB")),alpha)
+                rgba=Image.fromarray(rgb).convert("RGBA")
+                rgba.putalpha(Image.fromarray(alpha))
             proc.stdin.write(rgba.tobytes())
             count+=1
         proc.stdin.close()
@@ -111,6 +131,7 @@ def main():
     p.add_argument("--batch-size",type=int,default=1)
     p.add_argument("--aspect",action="store_true",help="optional rectangular model grid (short side at least 75%); may reduce accuracy")
     p.add_argument("--low-memory",action="store_true")
+    p.add_argument("--decontaminate",action="store_true",help="optional foreground RGB halo correction after final alpha")
     p.add_argument("--refine-edges",action="store_true")
     p.add_argument("--flip-ensemble",action="store_true")
     p.add_argument("--keyframe-reuse",action="store_true",help="approximate low-motion video acceleration; may change masks")
@@ -120,7 +141,7 @@ def main():
     if a.keyframe_reuse and a.batch_size!=1:p.error("keyframe reuse requires batch-size 1")
     model=BEN3(a.weights,a.size,a.precision,low_memory=a.low_memory,
                refine_edges=a.refine_edges,flip_ensemble=a.flip_ensemble,aspect=a.aspect)
-    count=segment_video(model,a.input,a.output,batch_size=a.batch_size,temporal=a.temporal,keyframe_reuse=a.keyframe_reuse)
+    count=segment_video(model,a.input,a.output,batch_size=a.batch_size,temporal=a.temporal,keyframe_reuse=a.keyframe_reuse,decontaminate=a.decontaminate)
     print(f"{count} frames -> {a.output}")
 
 

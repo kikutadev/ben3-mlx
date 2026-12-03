@@ -251,3 +251,21 @@ A separate earlier illustration run took 13.67 vs 4.67 seconds. GPU contention v
 Fixed-grid RoPE caching and non-overlapping patch convolution rewritten as a matrix multiply produced bit-identical results on three FP16 images, but did not establish a reliable speed or memory win. Not adopted.
 
 See [measurements](benchmarks/keyframe-reuse-20261203.json) and `tests/bench_keyframes.py`.
+
+### Optional foreground RGB decontamination
+
+Use `BEN3(precision="fp16", refine_edges=True, decontaminate=True)` or `--decontaminate` in either CLI. This estimates local background colors from confident transparent pixels, then applies a regularized inverse composite to reduce background-colored halos. A background variance gate avoids correction in ambiguous textured regions. It does not change alpha or fully opaque RGB pixels, and runs in CPU stripes. In video it is applied after final alpha processing. Default RGB output is unchanged.
+
+Synthetic known-composite evaluation (12 cases per alpha condition, including fine strands, thin fibers and translucent fabric):
+
+| Alpha condition | Original composite MAE | Corrected MAE |
+|---|---:|---:|
+| Exact | 0.011606 | 0.010911 |
+| Blurred | 0.012813 | 0.012184 |
+| Shifted | 0.012886 | 0.012371 |
+
+These are synthetic RGB compositing metrics, not a full natural-image matting benchmark. The largest individual regression after gating was 0.0000044. On five frames of an existing Muse-generated 768x1120 dance clip, CPU correction took a median 82 ms; visual inspection showed reduced light halos in some hair regions. A four-frame FFV1 integration with temporal stabilization passed. The filter cannot recover missing foreground or guarantee accurate original foreground colors.
+
+24 sampled frames (every third frame) from the same 72-frame clip were evaluated separately: the keyframe gate rejected all approximate reuse, independent masks were identical to the reuse output, and MLX peak was 1.221 GB. This does not establish performance at native 24 fps or true video-alpha accuracy. A requested new Muse generation failed twice at Studio's window-detection stage; existing generated material was used rather than claiming a new generation.
+
+See [measurements](benchmarks/generated-motion-20261203.json), `tests/bench_color.py` and `tests/bench_generated_video.py`. The private source clip is not bundled.
