@@ -59,3 +59,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Test fixed-grid encoder rotary caching and patch projection as exact optimizations. Release process-local GPU allocations between experiments; avoid interrupting unrelated work.
 - Implemented optional gated keyframe alpha reuse (not encoder feature reuse), with direct keyframe warping, exact duplicate detection and local occlusion rejection. Final 40-frame evaluation across three clips: 13 approximate frames, zero reuse on the real pedestrian clip. All default paths unchanged. RoPE cache and patch GEMM rejected for lack of reliable performance benefit.
 - Remaining: natural-video alpha ground truth and failure analysis on small/new foregrounds, controlled GPU profiling, and model-level architecture changes if significantly faster general-purpose inference is needed.
+
+## Generated-motion quality frontier
+- Generate a new challenging video through the existing Studio Muse workflow, rather than repeatedly measuring a near-static illustration. Preserve the source recipe and evaluate full-frame inference, optional edge refinement and keyframe reuse on the same decoded frames.
+- Test conservative foreground color decontamination separately from alpha estimation on known-alpha composites. Do not change the default output without demonstrated quality benefits. Release local model allocations between experiments.
