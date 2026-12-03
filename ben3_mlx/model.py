@@ -159,6 +159,7 @@ class MaskHead(nn.Module):
         self.output_conv1=nn.Conv2d(256,128,3,padding=1)
         self.upsample_2x=[nn.ConvTranspose2d(128,64,4,stride=2,padding=1),nn.ReLU(),
                           nn.Conv2d(64,64,3,padding=1),nn.ReLU()]
+        self.stripe_rows=0
         self.mask_heads=[[nn.Conv2d(64,32,3,padding=1),nn.ReLU(),nn.Conv2d(32,1,1)] for _ in range(3)]
     def features(self,x,size):
         x=self.output_conv1(x)
@@ -173,9 +174,28 @@ class MaskHead(nn.Module):
             masks.append(z)
         return mx.concatenate(masks,axis=-1)
     def selected(self,x,size,indices):
+        choices=indices.tolist()
+        h,w=x.shape[1:3]
+        rows=self.stripe_rows
+        if not rows or h<=rows or tuple(size)!=(2*h,2*w):
+            return self._selected(x,size,choices)
+        # The stride-2 transpose convolution and three surrounding 3x3
+        # convolutions require three input rows of halo at each boundary.
+        # Crop only after the entire selected mask path has been evaluated.
+        pieces=[]
+        for start in range(0,h,rows):
+            end=min(start+rows,h)
+            lo=max(0,start-3)
+            hi=min(h,end+3)
+            z=self._selected(x[:,lo:hi],(2*(hi-lo),2*w),choices)
+            z=z[:,2*(start-lo):2*(end-lo)]
+            mx.eval(z)
+            pieces.append(z)
+        return mx.concatenate(pieces,axis=1)
+
+    def _selected(self,x,size,choices):
         x=self.features(x,size)
         # Compute only the chosen head; group same-head samples for batching.
-        choices=indices.tolist()
         if len(set(choices))==1:
             for layer in self.mask_heads[choices[0]]: x=layer(x)
             return x

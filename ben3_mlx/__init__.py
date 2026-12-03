@@ -54,6 +54,7 @@ class BEN3:
         self.refine_edges=bool(refine_edges)
         if self.low_memory:
             self.model.seg_head.chunked_pool=True
+            self.model.seg_head.mask_head.stripe_rows=256
             for _, module in self.model.named_modules():
                 if isinstance(module,Residual):
                     module.stripe_rows=64

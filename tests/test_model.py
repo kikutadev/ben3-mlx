@@ -148,3 +148,19 @@ def test_aspect_exif_orientation():
     assert model.preprocess([im,other]).shape==(2,128,96,3)
     result=model.inference([im,other],batch_size=2)
     assert [x.size for x in result]==[(20,60),(20,60)]
+
+@pytest.mark.parametrize("dtype",[mx.float32,mx.float16])
+def test_striped_selected_mask_head(dtype):
+    from ben3_mlx.model import MaskHead
+    head=MaskHead()
+    head.eval()
+    head.set_dtype(dtype)
+    x=mx.random.normal((2,19,13,256)).astype(dtype)
+    choices=mx.array([0,2])
+    for size in [(38,26),(40,30)]:
+        head.stripe_rows=0
+        expected=head.selected(x,size,choices)
+        head.stripe_rows=7
+        actual=head.selected(x,size,choices)
+        tol=2e-5 if dtype==mx.float32 else 2e-3
+        np.testing.assert_allclose(np.array(actual),np.array(expected),atol=tol,rtol=tol)

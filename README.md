@@ -219,3 +219,13 @@ On eight additional AIM-500 viewer samples, median forward latency was 396 ms sq
 Paired 16-frame video runs with low-memory mode: mean 2.21 fps square vs 2.98 fps rectangular, peak allocator usage 1.403 vs 1.190 GB; mean alpha difference relative to square 0.00220. Timing varies with GPU contention. No encoding included in timing.
 
 Final projection/mask convolution fusion and transposed-convolution reassembly fusion were evaluated but not adopted: no reliable speed win, numerical differences. Reassembly fusion saved about 94 MB peak in five FP16 examples. See [measurements](benchmarks/aspect-fusion-20261203.json). Reproduce the holdout with `python tools/fetch_aim_subset.py research/aim --offsets 62 98 134 170 242 314 386 494`, then `python tests/bench_aspect.py research/aim/manifest.json --report research/aspect.json --refine-edges`.
+
+### Bounded selected-mask head
+
+Low-memory mode also stripes the selected mask head into 256 input rows, with a three-row halo and cropping after the full convolution/transposed-convolution chain. It is enabled only when the head output grid is exactly twice its input grid; other shapes use the original path. The normal (non-low-memory) mode is unchanged.
+
+Paired 1024px tests on six AIM-500 viewer images reduced FP16 peak allocator usage from 1.266 to 1.223 GB and FP32 from 2.532 to 2.267 GB. Minimum binary mask IoU relative to the previous low-memory schedule was 0.999952 (FP16) and 1.0 (FP32); maximum per-pixel alpha differences were 0.007813 and 0.00000632. These measure numerical agreement, not ground-truth matting quality. Rectangular FP16 inference also passed (minimum IoU 0.999851). Timing varied with GPU activity; no reliable latency gain is claimed.
+
+On 12 frames of a local illustration, batch 2 peak fell from 2.306 to 1.833 GB, with almost unchanged throughput (1.427 vs 1.419 fps during this loaded run). Mean alpha difference after 8-bit conversion was 7.44e-7. Batch 1 peak fell from 1.268 to 1.229 GB. Encoder query/MLP chunking, eager decoder scheduling and forced fused attention did not establish a better memory/latency tradeoff; original paths retained.
+
+See [measurements](benchmarks/mask-head-20261203.json) and `tests/bench_mask_head.py`. Recreate the six inputs using `python tools/fetch_aim_subset.py research/aim --offsets 47 115 217 278 387 489`, then run `python tests/bench_mask_head.py research/aim/manifest.json --report research/head.json`.
