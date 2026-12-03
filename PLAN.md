@@ -42,3 +42,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Compare batch sizes on identical frames, track allocator peak and process RSS. Evaluate optional motion-compensated temporal blending against independent frames on known-motion composites and real video; do not ship smoothing if it causes significant ghosting or quality loss.
 - Implemented bounded iterator inference, lossless MOV/MKV video output and opt-in motion-compensated alpha stabilization. Verified 60-frame output alpha byte parity, 16-frame batch/peak tradeoffs, and three known-motion AIM-500 sequences. Real illustrated video encoded and sampled frames visually reviewed. Default video batch=1, FP16. Audio and variable-frame-rate timestamps not implemented.
 - Next: evaluate true moving/occluding video alpha ground truth and lossless canonical matting dataset; pursue faster attention/decode paths only with controlled matched accuracy/latency. Current ~3 fps at 1024px is not real-time 30 fps.
+
+## Decoder algebraic fusion frontier
+- Test collapsing the final pointwise projection and mask-head convolution, with exact padding/bias correction and independent classifier pooling. Compare synchronized baseline/optimized runs and soft-alpha parity on diverse images. Keep original path unless the quality/speed tradeoff is justified.
+- Check rectangular encoder grids as a separate optional quality/speed tradeoff, not an equivalent replacement for square preprocessing.
