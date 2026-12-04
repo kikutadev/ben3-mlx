@@ -16,7 +16,7 @@ const japanese={
 function element(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 for(const [i,c] of window.BEN3_CASES.entries()){
   const [title,description]=ja?(japanese[c.id]||[c.title,c.description]):[c.title,c.description];
-  const source=ja?c.source.replace(/Muse video · (\d+)s frame/,"Muse動画 · $1秒地点"):c.source;
+  const source=ja?c.source.replace(/Generated video · (\d+)s frame/,"生成動画 · $1秒地点"):c.source;
   const article=element("article",c.height>c.width?"case portrait":"case");
   const cmp=element("div","comparison");cmp.style.setProperty("--ratio",c.width+"/"+c.height);
   for(const [kind,alt] of [["after","BEN3 transparent result"],["before","Original image"]]){
@@ -30,7 +30,7 @@ for(const [i,c] of window.BEN3_CASES.entries()){
   function update(){cmp.style.setProperty("--split",slider.value+"%");slider.setAttribute("aria-valuetext",ja?"元画像 "+slider.value+"%、背景除去後 "+(100-Number(slider.value))+"%":slider.value+"% original, "+(100-Number(slider.value))+"% cutout");}
   slider.addEventListener("input",update);update();cmp.append(slider);
   const h=element("h3",null,title),desc=element("p",null,description),meta=element("div","meta");
-  meta.append(element("span",null,source+" · "+c.width+" × "+c.height),element("span",null,c.ms+" ms"));
+  meta.append(element("span",null,source+" · "+c.width+" × "+c.height));
   const link=element("a",null,ja?"透過WebPをダウンロード":"Download transparent WebP");link.href="assets/"+c.id+"-after.webp";link.download=c.id+"-cutout.webp";meta.append(link);
   article.append(cmp,h,desc,meta);gallery.append(article);
 }

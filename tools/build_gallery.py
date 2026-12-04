@@ -22,7 +22,7 @@ def main():
         if a.only and ident not in a.only:continue
         path=ROOT/"research"/clip/"source.mp4"
         raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(t),"-i",str(path),"-frames:v","1","-f","image2pipe","-vcodec","png","-"])
-        cases.append((ident,title,description,f"Muse video · {t}s frame",Image.open(io.BytesIO(raw)).convert("RGB")))
+        cases.append((ident,title,description,f"Generated video · {t}s frame",Image.open(io.BytesIO(raw)).convert("RGB")))
     stills=[("florist","Hair, glass & fabric","Fine hair, translucent fabric and glass against a busy shop. Transparent interiors can retain background."),
             ("bicycle","Fine structures","Thin spokes and overlapping foreground/background details."),
             ("illustration","Snowy street","Fine drawn outlines and accessories against a detailed background."),
