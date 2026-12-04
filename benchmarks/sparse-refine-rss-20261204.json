@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "base",
+    "before_peak_bytes": 196853760,
+    "peak_rss_bytes": 603455488,
+    "seconds": 0.5771266249939799,
+    "sum": 1840373.6343247723
+  },
+  {
+    "mode": "new",
+    "before_peak_bytes": 196952064,
+    "peak_rss_bytes": 459587584,
+    "seconds": 0.17243991699069738,
+    "sum": 1840373.6343247723
+  },
+  {
+    "mode": "new",
+    "before_peak_bytes": 197197824,
+    "peak_rss_bytes": 458719232,
+    "seconds": 0.17038408294320107,
+    "sum": 1840373.6343247723
+  },
+  {
+    "mode": "base",
+    "before_peak_bytes": 196837376,
+    "peak_rss_bytes": 603422720,
+    "seconds": 0.5099181672558188,
+    "sum": 1840373.6343247723
+  }
+]

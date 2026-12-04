@@ -419,3 +419,19 @@ FP16 normal/low-memory and FP32 end-to-end outputs match exactly, with and witho
 GPU-side dynamic gathering of the selected mask head's weights avoids the classifier-to-host synchronization, but provides no material latency gain and increases allocator peak: FP16 1024 square 1.594 to 1.802 GB, and 1536 square 2.552 to 3.760 GB. FP16/FP32 square, aspect and 1536 comparisons reproduced the reference masks exactly. Retain the host choice. [Paired measurements](benchmarks/gpu-select-20261204.json); reproduce via `python tests/bench_gpu_select.py garden.mp4 cat.mp4`.
 
 A separate 12-frame sequential profiling run per retained 1280 × 720 Muse clip (first frame excluded from medians) measured decode/RGB conversion ~0.9 ms, preprocessing ~4.0–4.3 ms, forward ~288 ms, reconstruction ~0.8–0.9 ms, and RGBA packing ~0.6–0.7 ms. Lossless encoding is excluded from this breakdown. The measured pre/post overhead is small relative to inference; adding decode/preprocess overlap would have limited upside and has not been benchmarked as an asynchronous implementation. No threading changes were adopted.
+
+### Sparse high-resolution edge refinement
+
+The optional luminance-guided refinement now skips empty uncertainty bands. For sources of at least four million pixels, active 512-column tiles retain a two-radius halo in both axes, preserving the two box-filter stages and the original uncertainty gate. Stripes with at least 75% active tile coverage keep the full-width calculation to avoid a dense-workload regression. No change to the model, guidance, thresholds, or alpha quantization.
+
+Paired timings for two retained Muse frames resized to the indicated dimensions, CPU refinement stage only, FP16 model alpha:
+
+| Output | Previous refinement | Sparse refinement |
+|---|---:|---:|
+| 1280 × 720 | 7.47–7.70 ms | 7.30–7.55 ms |
+| 3840 × 2160 | 99.3–104.1 ms | 50.8–52.4 ms |
+| 7680 × 4320 | 494.6–503.9 ms | 180.2–184.9 ms |
+
+Float32 and uint8 alpha outputs were bit-identical on these comparisons. Dense, flat, sparse, tile/stripe seam and image boundary tests also match. In isolated fresh processes on a synthetic 8K sparse mask, peak process RSS fell from ~603 MB to ~459 MB (includes inputs and Python runtime; not MLX peak). Fixed tiling alone slowed dense inputs by ~10–16%; adaptive fallback reduced that difference to about 2% or less in the stress experiment. No guarantee of a uniform speedup for all images.
+
+Full FP16 mask API with refinement, including preprocessing, forward and output reconstruction but excluding disk encoding: 4K medians 665–679 ms before versus 571–604 ms after, 8K 1067–1103 ms before versus 764–798 ms after. Paired trials showed timing variability; the stage-only measurements are the more controlled comparison. All four full API comparisons were byte-identical. Sources are resampled existing Muse frames; this does not change the 1024 model grid. No new generated assets. [Refinement benchmark](benchmarks/sparse-refine-20261204.json), [dense/sparse stress](benchmarks/sparse-refine-adaptive-20261204.json), [RSS](benchmarks/sparse-refine-rss-20261204.json), [full API](benchmarks/sparse-refine-e2e-20261204.json). Reproduce the real-frame measurements with `python tests/bench_sparse_refine.py source.mp4` and add `--e2e` for complete mask API.

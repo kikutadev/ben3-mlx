@@ -283,3 +283,26 @@ def test_output_dispatch_cpu_and_large_gpu():
             np.testing.assert_array_equal(reconstruct_alpha(x,size,True),cpu_ref)
         finally:
             mx.set_default_device(prior)
+
+
+@pytest.mark.parametrize("case",["dense","flat","sparse","seams","edges"])
+def test_sparse_refinement_exact(case):
+    from ben3_mlx.refine import refine_alpha
+    from bench_sparse_refine import reference_refine
+    rng=np.random.default_rng(42)
+    h,w=2049,2051
+    rgb=rng.integers(0,256,(h,w,3),dtype=np.uint8)
+    alpha=np.zeros((h,w),np.float32)
+    if case=="dense":
+        alpha=rng.random((h,w),dtype=np.float32)
+    elif case=="sparse":
+        alpha[238:270,490:537]=.5
+        alpha[1000:1200,1530:1544]=.8
+    elif case=="seams":
+        alpha[::256,:]=.4
+        alpha[:,::512]=.6
+    elif case=="edges":
+        alpha[:10,:20]=.5
+        alpha[-12:,-15:]=.3
+        alpha[-1,:]=.8
+    np.testing.assert_array_equal(refine_alpha(rgb,alpha),reference_refine(rgb,alpha))
