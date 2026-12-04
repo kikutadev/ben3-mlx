@@ -155,3 +155,4 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 
 ## README preview and Japanese Pages
 - Capture the real public comparison sliders for a clickable README lead image. Add Japanese gallery and performance pages with explicit language navigation, shared assets and identical benchmark values; verify both languages on Pages.
+- Completed: cropped actual public gallery capture of two comparison sliders for clickable README lead image; added Japanese gallery and performance pages, ten translated captions, localized controls and accessible labels. Numeric benchmark cells match. Verified Japanese and English pages on public Pages, drag to 72%, background selector and language navigation. Versioned shared assets to resolve stale cached labels.
