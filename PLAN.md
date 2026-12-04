@@ -130,3 +130,4 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Attention dispatch frontier
 - Use actual projected Q/K/V from the trained encoder to compare full multi-head SDPA with head-as-batch, head grouping, and contiguous value layouts; quantify kernel-only and full-model timings, peak memory, alpha parity, and shape sensitivity. Reject changes without reproducible gains.
 - Query available Metal counter sets through public MTLDevice API to establish whether hardware counters can be accessed on this device; do not equate timestamps with occupancy.
+- Screen exact sparse foreground RGB decontamination: only soft uint8 alpha may change, use the original one-radius neighborhood and dense fallback. Compare real 4K/8K source outputs and dense masks before adoption.
