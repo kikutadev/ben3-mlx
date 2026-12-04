@@ -120,3 +120,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Measured decode/preprocess/postprocess overhead (~6–7 ms before encoding versus ~288 ms forward at 720p). No overlap implementation tested/adopted; measured upside limited for those stages.
 - Implemented fused source-resolution Metal alpha reconstruction on outputs >=4 million pixels, retaining small-output/CPU path. 8K uint8 reconstruction 11.8–13.3 to 2.4–3.1 ms, stage peak 828 to 258 MB, exact tested outputs. Full 8K mask API roughly 3–4% faster without refinement; inference peak unchanged. Tested FP16/FP32, normal/low-memory, refinement, rectangular and degenerate dimensions, CPU fallback, and four lossless 4K FFV1 frames. 65 tests pass.
 - Remaining: hardware-counter-level evidence remains unavailable via standard trace template; independent hard-case qualitative assets, dedicated CPU refinement optimization on very large outputs, and further native kernels only where measured bottlenecks justify them. No theoretical saturation claim.
+
+## Sparse source-resolution refinement
+- Preserve the current luminance-guided filter and uncertainty gate. Screen bounded spatial tiling, exact skipped empty tiles and CPU allocation reductions on real retained Muse masks at 720p/4K/8K; evaluate float and uint8 equality, dense and sparse edge cases.
+- Adopt only measured speed or memory gains with equivalent output; compare full API timings. Keep model architecture and weights unchanged.
