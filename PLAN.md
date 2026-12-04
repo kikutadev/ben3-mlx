@@ -107,3 +107,4 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Transparent-material resolution and Metal profiling frontier (2026-12-04)
 - Diagnose transparent-category failures on all 34 original-resolution labels at fixed 768/1024/1536 model grids; report selected, oracle among native heads (diagnostic only), and refined output, including latency/peak and alpha interior errors. Do not tune on test labels or silently change default.
 - Capture a real Metal System Trace if available and inspect exported GPU timing/counter tables. If counters are not exposed, report this explicitly; do not claim hardware saturation.
+- Screen combined first convolution of all three native mask heads versus separate convolutions, with matched consensus output, peak memory and synchronized latency. Retain only a measured win.
