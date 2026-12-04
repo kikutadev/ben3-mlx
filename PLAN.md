@@ -112,3 +112,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Captured Metal System Trace: active compute interval union 4.550 s over 5.053 s; no hardware counter rows with available standard CLI template. No occupancy or theoretical peak claim.
 - Adopted packed first 3x3 convolution on normal square batch-1 all-head path: FP16 1024 ~4% faster, peak ~134 MB lower; FP32 ~3% faster, 1536 FP16 ~3% faster. Bit-identical native masks/consensus in tested real frames and all 34 transparent labels. Low-memory packing rejected for higher peak; rectangular and multi-image paths unchanged. 47 tests pass.
 - Remaining: independent hard-case qualitative assets via ego/Muse if required, hardware counter configuration or another supported profiler, and further exact kernel changes only if justified by measured gains. Do not claim the theoretical hardware limit or solve transparent interiors with a separate model.
+
+## Selected-head scheduling and streaming output frontier
+- Benchmark GPU-side selection of the existing head weights (avoid classifier-to-host synchronization), compare output parity, latency and peak against selected-only reference in FP16/FP32. Preserve low-memory and batch paths unless validated.
+- Profile source-resolution alpha reconstruction and lossless video I/O, then compare bounded CPU/GPU overlap; retain only measured wins without changed alpha, frame order, or resource lifetime.
