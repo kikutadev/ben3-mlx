@@ -227,3 +227,21 @@ def test_pointwise_projection(dtype, channels, spatial):
     np.testing.assert_allclose(np.array(actual), np.array(expected),
                                atol=2e-3 if dtype == mx.float16 else 2e-5,
                                rtol=2e-3 if dtype == mx.float16 else 2e-5)
+
+
+@pytest.mark.parametrize("dtype",[mx.float16,mx.float32])
+@pytest.mark.parametrize("batch,h,w,striped",[(1,19,19,False),(2,19,19,False),
+                                             (1,19,13,False),(1,19,19,True)])
+def test_packed_mask_heads(dtype,batch,h,w,striped):
+    from ben3_mlx.model import MaskHead
+    head=MaskHead()
+    head.set_dtype(dtype)
+    head.stripe_rows=7 if striped else 0
+    x=mx.random.normal((batch,h,w,256)).astype(dtype)
+    size=(2*h,2*w)
+    features=head.features(x,size)
+    expected=head._all_separate(features)
+    actual=head._all(x,size)
+    np.testing.assert_allclose(np.array(actual),np.array(expected),
+                               atol=2e-3 if dtype==mx.float16 else 2e-5,
+                               rtol=2e-3 if dtype==mx.float16 else 2e-5)

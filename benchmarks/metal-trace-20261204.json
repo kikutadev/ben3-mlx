@@ -1,0 +1,18 @@
+{
+  "template": "Metal System Trace",
+  "duration_s": 6.154245,
+  "target_exit": "0",
+  "gpu": "M1 Max",
+  "target_compute_intervals": 1185,
+  "compute_active_union_s": 4.550302036,
+  "first_to_last_compute_span_s": 5.053305125,
+  "active_interval_fraction": 0.9004605745037016,
+  "command_buffer_submission_rows": 1500,
+  "device_allocation_peak_bytes": 4867620864,
+  "counter_rows": {
+    "gpu-counter-value": 0,
+    "gpu-counter-info": 0,
+    "metal-gpu-counter-intervals": 0
+  },
+  "notes": "16 forwards requested; trace includes startup and compilation, other processes omitted. Active interval fraction is not shader occupancy or hardware utilization. Device allocated size includes cached allocations, not MLX allocator peak."
+}

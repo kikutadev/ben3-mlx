@@ -367,3 +367,33 @@ Reproduce with `python tests/bench_aim_full.py research/aim500-original.parquet 
 ### Encoder residual/projection fusion screening
 
 Fold per-channel layer scale into the output projection weights and bias, then use addmm to combine the projection with the residual. Tested attention, MLP and both, FP16/FP32, on two retained Muse inputs. This changes floating-point rounding, not the architecture. During a lower-contention interval FP16 both-fused medians were 286.4 versus 288.2 ms (~0.6%); FP32 best both-fused median 381.8 versus 384.5 ms (~0.7%). Other runs showed mixed timings under GPU contention; FP16 maximum pixel alpha error reached 0.03394. No reliable speed or quality benefit. Cached folded weights are retained in both timed paths, so absolute memory peaks in the experiment are not a production memory claim. None of the variants were adopted. See [paired measurements](benchmarks/residual-fusion-20261204.json) and `tests/bench_stages.py --variants fused_mlp_residual fused_attention_residual fused_both_residual`.
+
+### Transparent-category resolution diagnostic
+
+All 34 transparent-category AIM-500 images, original PNG alpha, FP16 low-memory, three native heads. The oracle chooses the lowest whole-image MAE head using the reference alpha (not a deployable method). Interior partial-alpha MAE measures pixels with reference alpha between 0.05 and 0.95 and at least 8 source pixels from the background.
+
+| Grid | Selected IoU | Oracle IoU | Consensus + refinement IoU | Selected interior MAE | Median all-head + consensus | Peak MLX |
+|---|---:|---:|---:|---:|---:|---:|
+| 768 | 0.4903 | 0.4993 | 0.5069 | 0.3810 | 192 ms | 1.054 GB |
+| 1024 | 0.4920 | 0.5036 | 0.5061 | 0.3864 | 337 ms | 1.418 GB |
+| 1536 | 0.5030 | 0.5168 | 0.5140 | 0.3779 | 944 ms | 2.438 GB |
+
+At 1024, even the oracle reduces whole-image MAE only from 0.097432 to 0.094299; 1536 oracle MAE is 0.093278. Larger grids and alternative native hypotheses do not reliably recover transparent interiors. This is evidence of a limitation of the tested checkpoint, not proof no other training or architecture could improve it. No test-set-dependent routing or default resolution change. [Per-image report](benchmarks/transparent-resolution-20261204.json), reproduced by `python tests/bench_transparent.py research/aim500-original.parquet --report research/transparent.json`.
+
+### Packed all-head convolution
+
+The first 3x3 convolutions of the three native heads are now evaluated as one 96-channel convolution in the normal square batch-1 all-head path. The final per-head 1x1 convolutions, classifier, model weights, selected-only path and low-memory/rectangular/multi-image paths remain unchanged. Packing is computed from the existing weights, with no checkpoint conversion or new parameters.
+
+Paired synchronized timings on two retained Muse frames, actual production dispatch versus separate heads:
+
+| Precision/grid | Separate median range | Packed median range | Separate / packed peak MLX |
+|---|---:|---:|---:|
+| FP16 1024 | 313.4–313.6 ms | 300.9 ms | 1.869 / 1.735 GB |
+| FP32 1024 | 414.4–414.9 ms | 399.9–400.7 ms | 3.335 / 3.335 GB |
+| FP16 1536 | 911.5 ms | 882.5–882.8 ms | 3.609 / 3.609 GB |
+
+All three alpha masks and consensus were bit-identical in those comparisons, as well as all 34 transparent AIM-500 images at FP16 1024. Low-memory packing was rejected because peak allocation increased. These timings include all-head inference and consensus, not the default selected-only path. [Measurements](benchmarks/packed-heads-20261204.json); reproduce with `python tests/bench_packed_heads.py garden.mp4 cat.mp4 --production`.
+
+### Metal System Trace
+
+An Xcode Metal System Trace of 16 requested FP16 1024 selected-only forwards on M1 Max completed successfully. The target had 1185 active compute intervals; their union was 4.550 s over the 5.053 s span between the first and last compute intervals (90.05%). This includes startup/compilation and is not shader occupancy, FLOP utilization or bandwidth saturation. Standard Xcode template exposed zero GPU counter rows; shader timeline was disabled and no counter-set option was offered by the CLI recording options. Device allocation peak was 4.868 GB, including cached allocations, and is not the MLX allocator peak. [Trace summary](benchmarks/metal-trace-20261204.json). Raw trace contains unrelated system process metadata and is not redistributed. Reproduction: Xcode `xcrun xctrace record --template "Metal System Trace" --time-limit 8s --launch -- <venv-python> <inference-loop>`; export the `metal-gpu-intervals`, `metal-current-allocated-size` and GPU counter tables using `xctrace export --xpath`. Actual hardware counter saturation remains unverified.

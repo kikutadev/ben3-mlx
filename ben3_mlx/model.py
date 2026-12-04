@@ -197,6 +197,18 @@ class MaskHead(nn.Module):
 
     def _all(self,x,size):
         x=self.features(x,size)
+        # Packing the first three 3x3 convolutions reduces launches and
+        # temporary allocations for the normal single-image square path.
+        # Keep separate heads for memory-bounded and other grid/batch paths.
+        if not self.stripe_rows and x.shape[0]==1 and x.shape[1]==x.shape[2]:
+            weight=mx.concatenate([head[0].weight for head in self.mask_heads],axis=0)
+            bias=mx.concatenate([head[0].bias for head in self.mask_heads],axis=0)
+            z=nn.relu(mx.conv2d(x,weight,padding=1)+bias)
+            return mx.concatenate([head[2](z[...,32*i:32*(i+1)])
+                                   for i,head in enumerate(self.mask_heads)],axis=-1)
+        return self._all_separate(x)
+
+    def _all_separate(self,x):
         masks=[]
         for head in self.mask_heads:
             z=x
