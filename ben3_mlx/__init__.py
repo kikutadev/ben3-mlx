@@ -6,6 +6,7 @@ from PIL import Image, ImageOps
 import cv2
 import mlx.core as mx
 from .model import BEN3Model,Pointwise,Residual,resize
+from .output import reconstruct_alpha
 from .refine import refine_alpha
 from .decontaminate import decontaminate_rgb
 
@@ -165,13 +166,12 @@ class BEN3:
                 for im,mask in zip(group,masks):
                     oriented=ImageOps.exif_transpose(im)
                     w,h=oriented.size
-                    alpha=mx.clip(resize(mask[None].astype(mx.float32),(h,w)),0,1)
                     if self.refine_edges:
                         refined=refine_alpha(np.asarray(oriented.convert("RGB")),
-                                             np.array(alpha[0,:,:,0]))
+                                             reconstruct_alpha(mask,(h,w),False))
                         output=np.rint(refined*255).astype(np.uint8)
                     else:
-                        output=np.array(mx.round(alpha[0,:,:,0]*255).astype(mx.uint8))
+                        output=reconstruct_alpha(mask,(h,w),True)
                     yield oriented,output
                 del masks
             del batch

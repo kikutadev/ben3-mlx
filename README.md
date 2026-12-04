@@ -397,3 +397,25 @@ All three alpha masks and consensus were bit-identical in those comparisons, as 
 ### Metal System Trace
 
 An Xcode Metal System Trace of 16 requested FP16 1024 selected-only forwards on M1 Max completed successfully. The target had 1185 active compute intervals; their union was 4.550 s over the 5.053 s span between the first and last compute intervals (90.05%). This includes startup/compilation and is not shader occupancy, FLOP utilization or bandwidth saturation. Standard Xcode template exposed zero GPU counter rows; shader timeline was disabled and no counter-set option was offered by the CLI recording options. Device allocation peak was 4.868 GB, including cached allocations, and is not the MLX allocator peak. [Trace summary](benchmarks/metal-trace-20261204.json). Raw trace contains unrelated system process metadata and is not redistributed. Reproduction: Xcode `xcrun xctrace record --template "Metal System Trace" --time-limit 8s --launch -- <venv-python> <inference-loop>`; export the `metal-gpu-intervals`, `metal-current-allocated-size` and GPU counter tables using `xctrace export --xpath`. Actual hardware counter saturation remains unverified.
+
+### Fused source-resolution alpha reconstruction
+
+The 1024px model grid is unchanged. For output images of at least four million pixels, a single Metal kernel now performs the existing vertical-then-horizontal bilinear interpolation, clamping and optional uint8 round-to-nearest conversion. The interpolation coordinates and arithmetic order match the original MLX implementation, with floating-point contraction disabled. Smaller outputs and CPU execution retain the original path. The float32 reconstruction used before optional edge refinement is also supported.
+
+Two retained Muse frames, 1024px FP16 native alpha, reconstruction-only paired measurements including NumPy output transfer (M1 Max):
+
+| Output | Original uint8 reconstruction | Fused uint8 reconstruction | Original / fused MLX peak |
+|---|---:|---:|---:|
+| 3840 × 2160 | 3.15–3.17 ms | 0.80–0.94 ms | 387 / 233 MB |
+| 7680 × 4320 | 11.77–13.30 ms | 2.41–3.06 ms | 828 / 258 MB |
+| 4320 × 7680 | 16.81–19.89 ms | 2.01–2.03 ms | 855 / 258 MB |
+
+All tested float32 and uint8 arrays were bit-identical, including irregular dimensions and downsampling. Peak includes resident model allocations; this is a reconstruction-stage measurement, not a reduction of the overall inference peak. A row-striped alternative reduced memory but was slower and was not adopted. On one source frame resized to 8K, complete FP16 `predict_masks` latency without refinement was 329.3 to 317.2 ms (normal mode), or 340.1 to 329.8 ms (low-memory). FP32 on the other source was 423.3 to 411.4 ms. Whole-inference allocator peaks were unchanged. Optional refinement remains CPU dominated and did not show a consistent end-to-end speed gain. Timings exclude disk image encoding. Output source dimensions were increased by resampling an existing frame, not by changing model resolution.
+
+FP16 normal/low-memory and FP32 end-to-end outputs match exactly, with and without refinement, at 720p, 4K and 8K. Four real Muse frames resized to 4K and processed through lossless FFV1 video output had identical decoded RGBA frame hashes. Synthetic arithmetic tests cover FP16/FP32, rectangular, one-pixel axes, equal axes, and rounding ties, plus CPU fallback. [Reconstruction measurements](benchmarks/output-resize-20261204.json), [end-to-end measurements](benchmarks/output-e2e-20261204.json). Reproduce with `python tests/bench_output_resize.py source.mp4` and `python tests/bench_output_e2e.py source.mp4`.
+
+### Selected-head scheduling and video overhead
+
+GPU-side dynamic gathering of the selected mask head's weights avoids the classifier-to-host synchronization, but provides no material latency gain and increases allocator peak: FP16 1024 square 1.594 to 1.802 GB, and 1536 square 2.552 to 3.760 GB. FP16/FP32 square, aspect and 1536 comparisons reproduced the reference masks exactly. Retain the host choice. [Paired measurements](benchmarks/gpu-select-20261204.json); reproduce via `python tests/bench_gpu_select.py garden.mp4 cat.mp4`.
+
+A separate 12-frame sequential profiling run per retained 1280 × 720 Muse clip (first frame excluded from medians) measured decode/RGB conversion ~0.9 ms, preprocessing ~4.0–4.3 ms, forward ~288 ms, reconstruction ~0.8–0.9 ms, and RGBA packing ~0.6–0.7 ms. Lossless encoding is excluded from this breakdown. The measured pre/post overhead is small relative to inference; adding decode/preprocess overlap would have limited upside and has not been benchmarked as an asynchronous implementation. No threading changes were adopted.

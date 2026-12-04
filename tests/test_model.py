@@ -245,3 +245,41 @@ def test_packed_mask_heads(dtype,batch,h,w,striped):
     np.testing.assert_allclose(np.array(actual),np.array(expected),
                                atol=2e-3 if dtype==mx.float16 else 2e-5,
                                rtol=2e-3 if dtype==mx.float16 else 2e-5)
+
+
+@pytest.mark.parametrize("dtype",[mx.float16,mx.float32])
+@pytest.mark.parametrize("src,dst",[((17,23),(41,53)),((17,23),(9,7)),
+    ((17,23),(17,23)),((17,23),(17,51)),((17,23),(42,23)),
+    ((1,13),(21,1)),((1,1),(5,7)),((127,97),(1081,1923))])
+def test_fused_alpha_reconstruction(dtype,src,dst):
+    from ben3_mlx.output import _fused_alpha as reconstruct_alpha
+    rng=np.random.default_rng(34)
+    x=mx.array(rng.uniform(-.1,1.1,(*src,1)).astype(np.float32)).astype(dtype)
+    ref=mx.clip(resize(x[None].astype(mx.float32),dst),0,1)[0,:,:,0]
+    np.testing.assert_array_equal(reconstruct_alpha(x,dst,False),np.array(ref))
+    np.testing.assert_array_equal(reconstruct_alpha(x,dst,True),
+                                  np.array(mx.round(ref*255).astype(mx.uint8)))
+
+
+def test_fused_alpha_ties():
+    from ben3_mlx.output import _fused_alpha as reconstruct_alpha
+    x=mx.array((np.arange(255,dtype=np.float32)+.5).reshape(1,255,1)/255)
+    np.testing.assert_array_equal(reconstruct_alpha(x,(1,255),True),
+                                  np.array(mx.round(x[:,:,0]*255).astype(mx.uint8)))
+
+def test_output_dispatch_cpu_and_large_gpu():
+    from ben3_mlx.output import reconstruct_alpha
+    x=mx.array(np.random.default_rng(17).random((37,51,1),dtype=np.float32))
+    size=(2001,2003)
+    ref=mx.round(mx.clip(resize(x[None],size),0,1)[0,:,:,0]*255).astype(mx.uint8)
+    expected=np.array(ref)
+    np.testing.assert_array_equal(reconstruct_alpha(x,size,True),expected)
+    with mx.stream(mx.cpu):
+        # Explicit CPU default exercises the portable fallback.
+        prior=mx.default_device()
+        try:
+            mx.set_default_device(mx.cpu)
+            cpu_ref=np.array(mx.round(mx.clip(resize(x[None],size),0,1)[0,:,:,0]*255).astype(mx.uint8))
+            np.testing.assert_array_equal(reconstruct_alpha(x,size,True),cpu_ref)
+        finally:
+            mx.set_default_device(prior)
