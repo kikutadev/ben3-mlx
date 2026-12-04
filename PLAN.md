@@ -142,3 +142,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Sustained normal 120 frames at 3.393 fps and low-memory batch 2 all 240 frames at 3.365 fps; peak stable and allocator cache reported separately. Finite clips only, not hours-long endurance.
 - Implemented bounded CPU output overlap only for >=4M pixels with RGB decontamination; 4K lossless 8-frame pairs 1.53–1.64x faster, exact RGBA hashes, unchanged MLX peak and ~62 MB higher process peak RSS. 78 tests pass. Other configurations unchanged.
 - Remaining: independent challenging quality cases (ego/Muse if generated), native 4K and longer high-quality video endurance, broader Apple Silicon devices, and only substantively new native-kernel improvements. No theoretical hardware limit claim.
+
+## Public execution gallery
+- Publish a static GitHub Pages gallery from main/docs without custom GitHub Actions. Use actual BEN3 RGBA results on generated imagery (ego stills and retained Muse frames), not simulated masks. Compare aligned original/cutout with a draggable vertical split, checkerboard background and keyboard/touch support. Include difficult failures, processing settings, provenance and a compact performance page.
+- Verify image dimensions/alpha, accessible interaction and public HTTP delivery; only report live URL after verification. Keep published assets bounded; no third-party dataset redistribution without clear rights.
