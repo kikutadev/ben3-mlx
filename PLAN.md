@@ -152,3 +152,6 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Anime-focused gallery expansion
 - Add original ego-generated anime character art, with detailed backgrounds and differing silhouettes, using the existing BEN3 processing settings. Prioritize anime in display order and preserve previous comparisons. Verify alpha and public slider behavior, record provenance.
 - Added three new ego-generated anime illustrations (lantern traveler, city afternoon, starlit mage), all 1672×941, from the reused generation conversation. All seven previous examples retained, including the winter illustration; ten total, anime first. Actual lossless alpha outputs verified, no hand edits. Incremental gallery rebuild preserves unrelated assets. Public delivery verified: all 20 images decoded, anime first, actual slider drag 50→76% and dark background switching succeeded. Ego Task Space closed. Per-image timings varied under concurrent load; not a matched speed benchmark.
+
+## README preview and Japanese Pages
+- Capture the real public comparison sliders for a clickable README lead image. Add Japanese gallery and performance pages with explicit language navigation, shared assets and identical benchmark values; verify both languages on Pages.
