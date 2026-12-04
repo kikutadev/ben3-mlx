@@ -306,3 +306,30 @@ def test_sparse_refinement_exact(case):
         alpha[-12:,-15:]=.3
         alpha[-1,:]=.8
     np.testing.assert_array_equal(refine_alpha(rgb,alpha),reference_refine(rgb,alpha))
+
+
+@pytest.mark.parametrize("case",["flat","opaque","dense","sparse","seams","edges"])
+def test_sparse_decontamination_exact(case):
+    from ben3_mlx.decontaminate import decontaminate_rgb
+    from bench_sparse_color import reference_decontaminate
+    rng=np.random.default_rng(43)
+    h,w=2049,2051
+    rgb=rng.integers(0,256,(h,w,3),dtype=np.uint8)
+    # Include uniform background regions, so the correction actually activates.
+    rgb[:h//2]=[70,150,210]
+    alpha=np.zeros((h,w),np.uint8)
+    if case=="opaque":
+        alpha[:]=255
+    elif case=="dense":
+        alpha=rng.integers(0,256,(h,w),dtype=np.uint8)
+    elif case=="sparse":
+        alpha[238:270,490:537]=128
+        alpha[1000:1200,1530:1544]=200
+    elif case=="seams":
+        alpha[::256,:]=80
+        alpha[:,::512]=160
+    elif case=="edges":
+        alpha[:10,:20]=128
+        alpha[-12:,-15:]=76
+        alpha[-1,:]=200
+    np.testing.assert_array_equal(decontaminate_rgb(rgb,alpha),reference_decontaminate(rgb,alpha))

@@ -1,0 +1,15 @@
+{
+  "device": "Apple M1 Max",
+  "api": "MTLDevice.counterSets",
+  "counter_sets": {
+    "timestamp": [
+      "GPUTimestamp"
+    ]
+  },
+  "sampling": {
+    "stage_boundary": true,
+    "dispatch_boundary": false,
+    "draw_boundary": false,
+    "blit_boundary": false
+  }
+}

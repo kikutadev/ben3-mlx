@@ -435,3 +435,23 @@ Paired timings for two retained Muse frames resized to the indicated dimensions,
 Float32 and uint8 alpha outputs were bit-identical on these comparisons. Dense, flat, sparse, tile/stripe seam and image boundary tests also match. In isolated fresh processes on a synthetic 8K sparse mask, peak process RSS fell from ~603 MB to ~459 MB (includes inputs and Python runtime; not MLX peak). Fixed tiling alone slowed dense inputs by ~10–16%; adaptive fallback reduced that difference to about 2% or less in the stress experiment. No guarantee of a uniform speedup for all images.
 
 Full FP16 mask API with refinement, including preprocessing, forward and output reconstruction but excluding disk encoding: 4K medians 665–679 ms before versus 571–604 ms after, 8K 1067–1103 ms before versus 764–798 ms after. Paired trials showed timing variability; the stage-only measurements are the more controlled comparison. All four full API comparisons were byte-identical. Sources are resampled existing Muse frames; this does not change the 1024 model grid. No new generated assets. [Refinement benchmark](benchmarks/sparse-refine-20261204.json), [dense/sparse stress](benchmarks/sparse-refine-adaptive-20261204.json), [RSS](benchmarks/sparse-refine-rss-20261204.json), [full API](benchmarks/sparse-refine-e2e-20261204.json). Reproduce the real-frame measurements with `python tests/bench_sparse_refine.py source.mp4` and add `--e2e` for complete mask API.
+
+### Attention dispatch and public Metal counter capabilities
+
+Using the actual projected and rotary-encoded Q/K/V from encoder blocks 1, 6 and 11 on a retained Muse frame (MLX 0.32.5, M1 Max), the standard SDPA kernel took about 7.13 ms per block at FP16 1024 and 33.6 ms at FP16 1536. FP32 1024 took about 10.3 ms. Contiguous Q/K/V or V, heads-as-batch, and splitting into groups of 1/2/3/4/6 heads were exact on these isolated inputs but did not consistently improve latency. Separating the five prefix queries changed FP16 results. Full inference comparisons on two Muse frames showed no reliable advantage and were affected by concurrent load; none of the dispatch variants are adopted. These are synchronized dispatch measurements, not hardware utilization counters. [Raw measurements](benchmarks/attention-dispatch-20261204.json). Reproduce with `python tests/bench_attention_dispatch.py source.mp4`; add `--full --modes head_batch value_contiguous prefix_split` for the complete model.
+
+Direct query of the public Metal API (`MTLCreateSystemDefaultDevice().counterSets`) exposed only the timestamp set and GPUTimestamp on this host. Stage-boundary sampling is supported; dispatch/draw/blit-boundary sampling is not. This does not rule out private or other profiler capabilities, but the public counter query cannot establish shader occupancy, FLOP utilization or bandwidth saturation. [Capability report](benchmarks/metal-counter-capability-20261204.json).
+
+### Sparse high-resolution foreground RGB correction
+
+Optional foreground RGB decontamination now skips tiles where alpha is entirely zero or 255. The original correction, confidence gate and one-radius halo are retained. Active 512-column tiles are evaluated only for outputs of at least four million pixels; dense stripes retain the full-width path. Alpha is unchanged.
+
+| Output | Previous RGB correction | Current correction |
+|---|---:|---:|
+| 1280 × 720 | 60–62 ms | 60–62 ms |
+| 3840 × 2160 | 698–710 ms | 352–403 ms |
+| 7680 × 4320 | 2855–2929 ms | 834–1248 ms |
+
+Three paired trials on each of two retained Muse frames resampled to the indicated source dimensions; RGB values are bit-identical. Dense and seam-pattern 4K synthetic masks retain essentially the same runtime; flat and sparse masks benefit. New tests include uniform and textured backgrounds, dense masks, tile and stripe boundaries, and image edges.
+
+Full FP16 RGBA image API with both alpha refinement and foreground color correction enabled, excluding disk encoding: 4K 1071–1079 to 716–775 ms; 8K 3442–3622 to 1534–1569 ms. All four comparisons were pixel-identical. These timings isolate the new color-correction change relative to the previously optimized alpha path; they do not change model input resolution or default inference speed. [Stage measurements](benchmarks/sparse-color-20261204.json), [full API](benchmarks/sparse-color-e2e-20261204.json). Reproduce the stage comparison with `python tests/bench_sparse_color.py source.mp4` and the synthetic comparison with `--stress`. No new generated assets were needed.
