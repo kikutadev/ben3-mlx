@@ -1,5 +1,11 @@
 # BEN3 MLX
 
+[![Live BEN3 MLX gallery — original vs. transparent output, with comparison sliders](docs/assets/gallery-preview.jpg)](https://kikutadev.github.io/ben3-mlx/)
+
+**[Interactive demo](https://kikutadev.github.io/ben3-mlx/)** · **[日本語ギャラリー](https://kikutadev.github.io/ben3-mlx/index-ja.html)** · [Performance](https://kikutadev.github.io/ben3-mlx/performance.html) · [性能検証（日本語）](https://kikutadev.github.io/ben3-mlx/performance-ja.html)
+
+Click the screenshot to drag the live comparison sliders.
+
 Native Apple Silicon inference for the public BEN3 multi-hypothesis background removal generator. **Early development:** image inference is functional; additional quality and performance validation is in progress. The Python implementation uses MLX, with no PyTorch, Transformers, CUDA or ComfyUI dependency at runtime. This is an independent port, not an official Prama release.
 
 ## Install and run
