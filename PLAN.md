@@ -126,3 +126,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Adopt only measured speed or memory gains with equivalent output; compare full API timings. Keep model architecture and weights unchanged.
 - Implemented adaptive sparse refinement, preserving exact output in the tested real/synthetic cases. 8K stage 495–504 to 180–185 ms; fresh-process synthetic RSS ~603 to ~459 MB. Full 8K refined API 1067–1103 to 764–798 ms under variable load. Fixed tiling alone rejected for dense slowdown; dense stripes use full width. 70 tests pass.
 - Remaining: independent challenging qualitative materials (ego/Muse only if generated), hardware-counter configuration or supported alternative, and additional native attention kernels only with convincing benefit. No theoretical saturation claim; transparent interior failures remain a documented checkpoint limitation.
+
+## Attention dispatch frontier
+- Use actual projected Q/K/V from the trained encoder to compare full multi-head SDPA with head-as-batch, head grouping, and contiguous value layouts; quantify kernel-only and full-model timings, peak memory, alpha parity, and shape sensitivity. Reject changes without reproducible gains.
+- Query available Metal counter sets through public MTLDevice API to establish whether hardware counters can be accessed on this device; do not equate timestamps with occupancy.
