@@ -1,5 +1,38 @@
 window.BEN3_CASES = [
   {
+    "id": "anime-fantasy",
+    "title": "Lantern traveler",
+    "description": "Windblown silver hair, ribbons and layered fabric in a fantasy landscape.",
+    "source": "AI-generated still · ChatGPT via ego",
+    "width": 1672,
+    "height": 941,
+    "ms": 889,
+    "transparent": 1199413,
+    "opaque": 237486
+  },
+  {
+    "id": "anime-city",
+    "title": "City afternoon",
+    "description": "Casual clothes, a lively pose and detailed urban scenery.",
+    "source": "AI-generated still · ChatGPT via ego",
+    "width": 1672,
+    "height": 941,
+    "ms": 2253,
+    "transparent": 1388090,
+    "opaque": 140008
+  },
+  {
+    "id": "anime-magic",
+    "title": "Starlit mage",
+    "description": "Flowing costume, fine accessories and luminous effects against a complex background.",
+    "source": "AI-generated still · ChatGPT via ego",
+    "width": 1672,
+    "height": 941,
+    "ms": 811,
+    "transparent": 1217298,
+    "opaque": 236366
+  },
+  {
     "id": "illustration",
     "title": "Illustrated character",
     "description": "Fine drawn outlines and accessories against a detailed background.",

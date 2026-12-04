@@ -151,3 +151,4 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 
 ## Anime-focused gallery expansion
 - Add original ego-generated anime character art, with detailed backgrounds and differing silhouettes, using the existing BEN3 processing settings. Prioritize anime in display order and preserve previous comparisons. Verify alpha and public slider behavior, record provenance.
+- Added three new ego-generated anime illustrations (lantern traveler, city afternoon, starlit mage), all 1672×941, from the reused generation conversation. Existing winter illustration and seven previous examples retained, ten total, anime first. Actual lossless alpha outputs verified, no hand edits. Incremental gallery rebuild preserves unrelated assets. Public delivery verification pending.
