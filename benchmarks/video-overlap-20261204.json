@@ -1,0 +1,178 @@
+[
+  {
+    "source": "research/generated-muse-20261203/source.mp4",
+    "size": [
+      3840,
+      2160
+    ],
+    "temporal": false,
+    "codec": "mkv",
+    "exact": true,
+    "rows": [
+      {
+        "mode": "serial",
+        "frames": 8,
+        "seconds": 6.3202631669119,
+        "fps": 1.2657700777211187,
+        "rgba_md5": [
+          "d7915698bf32d9c635af8731d7f9337b",
+          "780dea7c176eff141aec8d8032199c91",
+          "0714fc9727631e0454e4819f497d2ddb",
+          "02bb06e61f713942ebd1911c580bb712",
+          "c70b3de036a5752507fc734d56944f43",
+          "c7cebcfa45da1f2308693cc459a814fb",
+          "20da78a87eb7e30b8d8b9c9534663b9d",
+          "6f95c0c91c50fa68a722f41014bf3428"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 35468781
+      },
+      {
+        "mode": "overlap",
+        "frames": 8,
+        "seconds": 3.8716969997622073,
+        "fps": 2.066277397350915,
+        "rgba_md5": [
+          "d7915698bf32d9c635af8731d7f9337b",
+          "780dea7c176eff141aec8d8032199c91",
+          "0714fc9727631e0454e4819f497d2ddb",
+          "02bb06e61f713942ebd1911c580bb712",
+          "c70b3de036a5752507fc734d56944f43",
+          "c7cebcfa45da1f2308693cc459a814fb",
+          "20da78a87eb7e30b8d8b9c9534663b9d",
+          "6f95c0c91c50fa68a722f41014bf3428"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 35468781
+      },
+      {
+        "mode": "overlap",
+        "frames": 8,
+        "seconds": 3.8671251251362264,
+        "fps": 2.0687202356086645,
+        "rgba_md5": [
+          "d7915698bf32d9c635af8731d7f9337b",
+          "780dea7c176eff141aec8d8032199c91",
+          "0714fc9727631e0454e4819f497d2ddb",
+          "02bb06e61f713942ebd1911c580bb712",
+          "c70b3de036a5752507fc734d56944f43",
+          "c7cebcfa45da1f2308693cc459a814fb",
+          "20da78a87eb7e30b8d8b9c9534663b9d",
+          "6f95c0c91c50fa68a722f41014bf3428"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 35468781
+      },
+      {
+        "mode": "serial",
+        "frames": 8,
+        "seconds": 6.352630374953151,
+        "fps": 1.2593208683354253,
+        "rgba_md5": [
+          "d7915698bf32d9c635af8731d7f9337b",
+          "780dea7c176eff141aec8d8032199c91",
+          "0714fc9727631e0454e4819f497d2ddb",
+          "02bb06e61f713942ebd1911c580bb712",
+          "c70b3de036a5752507fc734d56944f43",
+          "c7cebcfa45da1f2308693cc459a814fb",
+          "20da78a87eb7e30b8d8b9c9534663b9d",
+          "6f95c0c91c50fa68a722f41014bf3428"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 35468781
+      }
+    ],
+    "median_s": {
+      "serial": 6.336446770932525,
+      "overlap": 3.869411062449217
+    }
+  },
+  {
+    "source": "research/generated-muse-cat-20261203/source.mp4",
+    "size": [
+      3840,
+      2160
+    ],
+    "temporal": true,
+    "codec": "mov",
+    "exact": true,
+    "rows": [
+      {
+        "mode": "serial",
+        "frames": 8,
+        "seconds": 6.787481207866222,
+        "fps": 1.1786404639660075,
+        "rgba_md5": [
+          "b4ad51c04553bd83830f190e38d00e5f",
+          "f0cee05b048acd0eac44eefba3551c67",
+          "108c9ca85203deb631a5b803ba5fd92e",
+          "0598fd169daa28cacdb7fdbde83fde72",
+          "5b0413ad2c74bb232e59c81901b78e94",
+          "2f44ba31eaf9c2b1d3a6acdb75883b53",
+          "dab538fcd2c4cc04d34cd11c85e30e51",
+          "eb8cb69255300e498399f21c2369b900"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 163687075
+      },
+      {
+        "mode": "overlap",
+        "frames": 8,
+        "seconds": 4.434539124835283,
+        "fps": 1.804020615174334,
+        "rgba_md5": [
+          "b4ad51c04553bd83830f190e38d00e5f",
+          "f0cee05b048acd0eac44eefba3551c67",
+          "108c9ca85203deb631a5b803ba5fd92e",
+          "0598fd169daa28cacdb7fdbde83fde72",
+          "5b0413ad2c74bb232e59c81901b78e94",
+          "2f44ba31eaf9c2b1d3a6acdb75883b53",
+          "dab538fcd2c4cc04d34cd11c85e30e51",
+          "eb8cb69255300e498399f21c2369b900"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 163687075
+      },
+      {
+        "mode": "overlap",
+        "frames": 8,
+        "seconds": 4.472895750310272,
+        "fps": 1.788550515501074,
+        "rgba_md5": [
+          "b4ad51c04553bd83830f190e38d00e5f",
+          "f0cee05b048acd0eac44eefba3551c67",
+          "108c9ca85203deb631a5b803ba5fd92e",
+          "0598fd169daa28cacdb7fdbde83fde72",
+          "5b0413ad2c74bb232e59c81901b78e94",
+          "2f44ba31eaf9c2b1d3a6acdb75883b53",
+          "dab538fcd2c4cc04d34cd11c85e30e51",
+          "eb8cb69255300e498399f21c2369b900"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 163687075
+      },
+      {
+        "mode": "serial",
+        "frames": 8,
+        "seconds": 6.850454874802381,
+        "fps": 1.1678056634495795,
+        "rgba_md5": [
+          "b4ad51c04553bd83830f190e38d00e5f",
+          "f0cee05b048acd0eac44eefba3551c67",
+          "108c9ca85203deb631a5b803ba5fd92e",
+          "0598fd169daa28cacdb7fdbde83fde72",
+          "5b0413ad2c74bb232e59c81901b78e94",
+          "2f44ba31eaf9c2b1d3a6acdb75883b53",
+          "dab538fcd2c4cc04d34cd11c85e30e51",
+          "eb8cb69255300e498399f21c2369b900"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 163687075
+      }
+    ],
+    "median_s": {
+      "serial": 6.818968041334301,
+      "overlap": 4.453717437572777
+    }
+  }
+]

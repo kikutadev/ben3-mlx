@@ -118,3 +118,46 @@ def test_cli_help(module):
     assert "75%" in result.stdout
     assert "--aspect" in result.stdout
     assert "--subject-masks" not in result.stdout
+
+
+def test_overlapped_writer_order_and_failure():
+    import io
+    import threading
+    from ben3_mlx.video import _write_frames
+    frames=[Image.new("RGBA",(32,24),(i,90,40,120)) for i in range(8)]
+    serial=io.BytesIO()
+    overlap=io.BytesIO()
+    assert _write_frames(iter(frames),serial,(32,24),None,True,False)==8
+    assert _write_frames(iter(frames),overlap,(32,24),None,True,True)==8
+    assert serial.getvalue()==overlap.getvalue()
+    class Broken:
+        def write(self,data):
+            raise BrokenPipeError("test encoder failure")
+    with pytest.raises(BrokenPipeError):
+        _write_frames(iter(frames),Broken(),(32,24),None,True,True)
+    with pytest.raises(ValueError):
+        _write_frames(iter([frames[0],Image.new("RGB",(32,24))]),io.BytesIO(),
+                      (32,24),None,False,True)
+    assert not any(t.name.startswith("ben3-output") for t in threading.enumerate())
+
+
+def test_overlapped_writer_bounded():
+    import threading
+    from ben3_mlx.video import _write_frames
+    release=threading.Event()
+    entered=threading.Event()
+    seen=[]
+    frame=Image.new("RGBA",(16,16))
+    def frames():
+        for i in range(5):
+            seen.append(i)
+            if i==1:
+                assert entered.wait(2)
+                release.set()
+            yield frame.copy()
+    class Sink:
+        def write(self,data):
+            entered.set()
+            assert release.wait(2)
+    assert _write_frames(frames(),Sink(),frame.size,None,False,True)==5
+    assert seen==list(range(5))

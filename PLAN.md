@@ -138,3 +138,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 ## Sustained video inference and batch throughput
 - Measure full-rate, bounded-memory streaming on retained Muse clips with batch sizes 1/2/4 and normal/low-memory modes. Record synchronized throughput, memory plateau, and per-frame alpha agreement against batch one; include encoding separately. Preserve quality and frame order.
 - Diagnose practical batch scheduling and video failure handling; adopt a runtime improvement only if measurable, exact or within established parity tolerances. No new video model.
+- Completed 24-frame batch 1/2/4 screen; batch 2 exact uint8 alpha hashes within each mode, batch 4 differs and no meaningful throughput gain. Keep batch 1 default.
+- Sustained normal 120 frames at 3.393 fps and low-memory batch 2 all 240 frames at 3.365 fps; peak stable and allocator cache reported separately. Finite clips only, not hours-long endurance.
+- Implemented bounded CPU output overlap only for >=4M pixels with RGB decontamination; 4K lossless 8-frame pairs 1.53–1.64x faster, exact RGBA hashes, unchanged MLX peak and ~62 MB higher process peak RSS. 78 tests pass. Other configurations unchanged.
+- Remaining: independent challenging quality cases (ego/Muse if generated), native 4K and longer high-quality video endurance, broader Apple Silicon devices, and only substantively new native-kernel improvements. No theoretical hardware limit claim.

@@ -1,0 +1,70 @@
+[
+  {
+    "source": "research/generated-muse-20261203/source.mp4",
+    "size": [
+      3840,
+      2160
+    ],
+    "temporal": false,
+    "codec": "mkv",
+    "exact": true,
+    "rss_peak_bytes": 1325285376,
+    "rows": [
+      {
+        "mode": "serial",
+        "frames": 8,
+        "seconds": 6.3426006669178605,
+        "fps": 1.2613122629218814,
+        "rgba_md5": [
+          "d7915698bf32d9c635af8731d7f9337b",
+          "780dea7c176eff141aec8d8032199c91",
+          "0714fc9727631e0454e4819f497d2ddb",
+          "02bb06e61f713942ebd1911c580bb712",
+          "c70b3de036a5752507fc734d56944f43",
+          "c7cebcfa45da1f2308693cc459a814fb",
+          "20da78a87eb7e30b8d8b9c9534663b9d",
+          "6f95c0c91c50fa68a722f41014bf3428"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 35468781
+      }
+    ],
+    "median_s": {
+      "serial": 6.3426006669178605
+    }
+  },
+  {
+    "source": "research/generated-muse-20261203/source.mp4",
+    "size": [
+      3840,
+      2160
+    ],
+    "temporal": false,
+    "codec": "mkv",
+    "exact": true,
+    "rss_peak_bytes": 1387577344,
+    "rows": [
+      {
+        "mode": "overlap",
+        "frames": 8,
+        "seconds": 3.861547250300646,
+        "fps": 2.07170843225527,
+        "rgba_md5": [
+          "d7915698bf32d9c635af8731d7f9337b",
+          "780dea7c176eff141aec8d8032199c91",
+          "0714fc9727631e0454e4819f497d2ddb",
+          "02bb06e61f713942ebd1911c580bb712",
+          "c70b3de036a5752507fc734d56944f43",
+          "c7cebcfa45da1f2308693cc459a814fb",
+          "20da78a87eb7e30b8d8b9c9534663b9d",
+          "6f95c0c91c50fa68a722f41014bf3428"
+        ],
+        "peak_bytes": 1596268308,
+        "output_bytes": 35468781
+      }
+    ],
+    "median_s": {
+      "overlap": 3.861547250300646
+    }
+  }
+]

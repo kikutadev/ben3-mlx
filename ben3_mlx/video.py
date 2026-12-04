@@ -7,6 +7,7 @@ from fractions import Fraction
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 from .temporal import TemporalAlpha
@@ -14,6 +15,42 @@ from .keyframe import iter_keyframes
 from .decontaminate import decontaminate_rgb
 from PIL import Image
 from . import BEN3
+
+
+def _write_frames(stream,sink,size,smoother,decontaminate,overlap=False):
+    """One outstanding CPU task at most; inference stays on the caller thread."""
+    w,h=size
+    def write(rgba):
+        if rgba.mode!="RGBA" or rgba.size!=(w,h):
+            raise ValueError("Inference returned an invalid RGBA frame")
+        if smoother:
+            rgb=np.asarray(rgba.convert("RGB"))
+            alpha=np.asarray(rgba.getchannel("A"),dtype=np.float32)/255
+            alpha=smoother.update(rgb,alpha)
+            rgba.putalpha(Image.fromarray(np.rint(alpha*255).astype(np.uint8)))
+        if decontaminate:
+            alpha=np.asarray(rgba.getchannel("A"))
+            rgb=decontaminate_rgb(np.asarray(rgba.convert("RGB")),alpha)
+            rgba=Image.fromarray(rgb).convert("RGBA")
+            rgba.putalpha(Image.fromarray(alpha))
+        sink.write(rgba.tobytes())
+    count=0
+    if not overlap:
+        for rgba in stream:
+            write(rgba)
+            count+=1
+        return count
+    with ThreadPoolExecutor(max_workers=1,thread_name_prefix="ben3-output") as pool:
+        pending=None
+        for rgba in stream:
+            if pending is not None:
+                pending.result()
+                count+=1
+            pending=pool.submit(write,rgba)
+        if pending is not None:
+            pending.result()
+            count+=1
+    return count
 
 
 def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,keyframe_reuse=False,decontaminate=False):
@@ -69,7 +106,6 @@ def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,k
             "-f","rawvideo","-pixel_format","rgba","-video_size",f"{w}x{h}",
             "-framerate",str(Fraction(fps).limit_denominator(1001)),"-i","pipe:0","-an",*codecs[suffix],str(tmp)],
             stdin=subprocess.PIPE)
-        count=0
         smoother=TemporalAlpha() if temporal else None
         # RGB restoration must use the final alpha and original source RGB.
         # A model configured for image RGB restoration must not restore twice.
@@ -86,21 +122,11 @@ def segment_video(model,source,output,*,batch_size=1,limit=None,temporal=False,k
         else:
             stream=model.iter_inference(frames(),batch_size)
         decontaminate=decontaminate or model_restore
-        for rgba in stream:
-            if rgba.mode!="RGBA" or rgba.size!=(w,h):
-                raise ValueError("Inference returned an invalid RGBA frame")
-            if smoother:
-                rgb=np.asarray(rgba.convert("RGB"))
-                alpha=np.asarray(rgba.getchannel("A"),dtype=np.float32)/255
-                alpha=smoother.update(rgb,alpha)
-                rgba.putalpha(Image.fromarray(np.rint(alpha*255).astype(np.uint8)))
-            if decontaminate:
-                alpha=np.asarray(rgba.getchannel("A"))
-                rgb=decontaminate_rgb(np.asarray(rgba.convert("RGB")),alpha)
-                rgba=Image.fromarray(rgb).convert("RGBA")
-                rgba.putalpha(Image.fromarray(alpha))
-            proc.stdin.write(rgba.tobytes())
-            count+=1
+        # Color correction can dominate 4K output. Overlap the CPU-only
+        # postprocessing/pipe write with the next GPU inference, bounded to
+        # one outstanding frame. Temporal state remains on the writer thread.
+        count=_write_frames(stream,proc.stdin,(w,h),smoother,decontaminate,
+                            overlap=decontaminate and w*h>=4_000_000)
         proc.stdin.close()
         if proc.wait()!=0 or count==0:
             raise RuntimeError("Video encoding failed")

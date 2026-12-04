@@ -455,3 +455,26 @@ Optional foreground RGB decontamination now skips tiles where alpha is entirely 
 Three paired trials on each of two retained Muse frames resampled to the indicated source dimensions; RGB values are bit-identical. Dense and seam-pattern 4K synthetic masks retain essentially the same runtime; flat and sparse masks benefit. New tests include uniform and textured backgrounds, dense masks, tile and stripe boundaries, and image edges.
 
 Full FP16 RGBA image API with both alpha refinement and foreground color correction enabled, excluding disk encoding: 4K 1071–1079 to 716–775 ms; 8K 3442–3622 to 1534–1569 ms. All four comparisons were pixel-identical. These timings isolate the new color-correction change relative to the previously optimized alpha path; they do not change model input resolution or default inference speed. [Stage measurements](benchmarks/sparse-color-20261204.json), [full API](benchmarks/sparse-color-e2e-20261204.json). Reproduce the stage comparison with `python tests/bench_sparse_color.py source.mp4` and the synthetic comparison with `--stress`. No new generated assets were needed.
+
+### Sustained video inference and bounded CPU/GPU overlap
+
+Current FP16 1024-square streaming, 24 consecutive 720p Muse cat frames, excluding encoding (one batch warm-up; separate process per configuration):
+
+| Batch | Normal fps | Normal MLX peak | Low-memory fps | Low-memory MLX peak |
+|---|---:|---:|---:|---:|
+| 1 | 3.37 | 1.596 GB | 3.22 | 1.223 GB |
+| 2 | 3.42 | 2.402 GB | 3.32 | 1.826 GB |
+| 4 | 3.40 | 4.380 GB | 3.24 | 3.437 GB |
+
+Batch 2 matched batch 1's uint8 alpha hashes in all 24 frames within each respective memory mode. Batch 4 did not match hashes on these 24 frames; max absolute difference in total alpha sum was 802/876 (normal/low-memory), which is not a per-pixel error bound. Larger batches do not materially improve throughput on this hardware; batch 1 remains the default.
+
+Sustained unbroken runs: normal batch 1, 120 frames at 3.393 fps, 1.596 GB MLX peak, 0.595 GB process peak RSS; low-memory batch 2, all 240 source frames at 3.365 fps, 1.826 GB MLX peak, 0.623 GB process peak RSS. At each frame output, active MLX bytes ranged 218–244 MB and 220–246 MB respectively; allocator cache separately ranged 4.239–4.264 GB and 5.978–6.073 GB. No growing trend observed in these finite runs. MLX active/peak/cache and process RSS are different measures, not additive totals. These clips are 5/10 seconds at source rate, not hours-long endurance certification and not realtime playback.
+
+For video with optional RGB decontamination enabled and source size at least four million pixels, one bounded CPU output worker now processes final temporal alpha, color correction and pipe writing while the caller infers the next frame on the GPU. No MLX calls run on the output worker. A single outstanding task preserves order and bounds extra frame retention. Smaller outputs and videos without RGB correction stay serial. No changes to model weights, temporal semantics, or lossless encoder.
+
+| 4K video, 8 frames | Serial | Overlap | Speedup |
+|---|---:|---:|---:|
+| Garden, FFV1, refinement + RGB | 6.34 s | 3.87 s | 1.64x |
+| Cat, qtrle, refinement + temporal + RGB | 6.82 s | 4.45 s | 1.53x |
+
+Both paired trials per clip included source decoding, inference, all enabled corrections, lossless encoding and encoder shutdown, excluding the subsequent verification decode. All eight decoded RGBA frame hashes matched for every repeat. Source clips were resampled from the existing Muse videos, not native 4K footage. MLX peak was unchanged (1.596 GB); fresh-process RSS comparison on the garden clip was 1.325 to 1.388 GB, about 62 MB higher, so overlap trades some CPU memory for latency. Results are specific to these high-quality options and not a default model speedup. Tests cover order, bounded overlap, worker error propagation, and worker shutdown. [Batch screening](benchmarks/video-batch-current-20261204.json), [120-frame normal](benchmarks/video-sustained-current-20261204.json), [240-frame low-memory](benchmarks/video-sustained-low-20261204.json), [overlap](benchmarks/video-overlap-20261204.json), [RSS](benchmarks/video-overlap-rss-20261204.json). Reproduce with `python tests/bench_sustained_video.py source.mp4 --frames 240 --report research/video.json` and `python tests/bench_video_overlap.py source.mp4 --frames 8`; use `--temporal --codec mov` for the second overlap protocol.
