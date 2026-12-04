@@ -1,8 +1,10 @@
 # BEN3 MLX
 
+English | [日本語](README.ja.md)
+
 [![BEN3 MLX — background removal comparison](docs/assets/gallery-preview.jpg)](https://kikutadev.github.io/ben3-mlx/)
 
-**[Interactive gallery](https://kikutadev.github.io/ben3-mlx/)** · [日本語](https://kikutadev.github.io/ben3-mlx/index-ja.html) · [Benchmarks](https://kikutadev.github.io/ben3-mlx/performance.html) · [Model weights](https://huggingface.co/kikuta/BEN3-MLX)
+**[Interactive gallery](https://kikutadev.github.io/ben3-mlx/)** · [日本語ギャラリー](https://kikutadev.github.io/ben3-mlx/index-ja.html) · [Benchmarks](https://kikutadev.github.io/ben3-mlx/performance.html) · [Model weights](https://huggingface.co/kikuta/BEN3-MLX)
 
 Native MLX background removal on Apple Silicon, based on the public [BEN3](https://github.com/PramaLLC/BEN3) generator. No PyTorch, Transformers or CUDA required at inference time.
 
