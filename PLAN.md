@@ -134,3 +134,7 @@ Steps: pin upstream and inspect architecture/license; implement encoder and deco
 - Completed real Q/K/V dispatch screening at FP16 1024/1536 and FP32 1024; exact layouts/grouping do not improve the standard SDPA reliably; prefix split changes FP16 values. All rejected. Public Metal device query confirms timestamp-only counter capability on this host; no hardware saturation claim.
 - Implemented sparse RGB correction with dense fallback. 8K stage 2.86–2.93 s to 0.83–1.25 s; full refined RGBA API 3.44–3.62 s to 1.53–1.57 s. Exact RGB/RGBA on tested real and synthetic cases; 76 tests pass.
 - Remaining: independent difficult qualitative inputs and broader device compatibility; further native kernels only where a genuinely new measurable optimization remains. Current checkpoint's transparent interiors remain limited; no additional model or theoretical saturation claim.
+
+## Sustained video inference and batch throughput
+- Measure full-rate, bounded-memory streaming on retained Muse clips with batch sizes 1/2/4 and normal/low-memory modes. Record synchronized throughput, memory plateau, and per-frame alpha agreement against batch one; include encoding separately. Preserve quality and frame order.
+- Diagnose practical batch scheduling and video failure handling; adopt a runtime improvement only if measurable, exact or within established parity tolerances. No new video model.
