@@ -33,7 +33,7 @@ def main():
         if a.only and ident not in a.only:continue
         path=a.stills/(ident+".png")
         if path.exists():
-            with Image.open(path) as im: cases.insert(0,(ident,title,desc,"AI-generated still · ChatGPT via ego",ImageOps.exif_transpose(im).convert("RGB")))
+            with Image.open(path) as im: cases.insert(0,(ident,title,desc,"GPT Image 2.6",ImageOps.exif_transpose(im).convert("RGB")))
     # Lead with the illustrated character examples; keep other categories below.
     priority={"anime-fantasy":0,"anime-city":1,"anime-magic":2,"illustration":3}
     cases.sort(key=lambda case: (priority.get(case[0],4),case[-1].height>case[-1].width))

@@ -16,7 +16,7 @@ const japanese={
 function element(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
 for(const [i,c] of window.BEN3_CASES.entries()){
   const [title,description]=ja?(japanese[c.id]||[c.title,c.description]):[c.title,c.description];
-  const source=ja?c.source.replace("AI-generated still · ChatGPT via ego","AI生成画像 · ChatGPT（ego）").replace(/Muse video · (\d+)s frame/,"Muse動画 · $1秒地点"):c.source;
+  const source=ja?c.source.replace(/Muse video · (\d+)s frame/,"Muse動画 · $1秒地点"):c.source;
   const article=element("article",c.height>c.width?"case portrait":"case");
   const cmp=element("div","comparison");cmp.style.setProperty("--ratio",c.width+"/"+c.height);
   for(const [kind,alt] of [["after","BEN3 transparent result"],["before","Original image"]]){
